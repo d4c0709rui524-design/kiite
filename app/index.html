@@ -3535,7 +3535,7 @@ function reportData(){
   const reqs=S.shiftreqs.filter(r=>real(r)&&(r.submittedAt||r.createdAt||0)>=m0);
   const sw=swapList().filter(s=>(s.createdAt||0)>=m0);
   const mem=storeMembers().filter(m=>memStatus(m)==="active");
-  const actW=new Set([...S.att.filter(a=>a.at>=w0).map(a=>a.uid),...(S.logs||[]).filter(l=>(l.createdAt||0)>=w0).map(l=>l.askerId),...S.questions.filter(q=>(q.createdAt||0)>=w0).map(q=>q.askerId),...S.notices.filter(n=>(n.createdAt||0)>=w0).map(n=>n.uid),...S.shiftreqs.filter(r=>(r.submittedAt||r.createdAt||0)>=w0).map(r=>r.uid)].filter(Boolean));
+  const actW=new Set([...S.att.filter(a=>a.at>=w0).map(a=>a.uid),...(S.logs||[]).filter(l=>(l.createdAt||0)>=w0).map(l=>l.askerId),...S.questions.filter(q=>(q.createdAt||0)>=w0).map(q=>q.askerId),...S.notices.filter(n=>(n.createdAt||0)>=w0).map(n=>n.uid),...S.shiftreqs.filter(r=>(r.submittedAt||r.createdAt||0)>=w0).map(r=>r.uid),...swapList().filter(w=>(w.createdAt||0)>=w0).map(w=>w.uid),...swapList().flatMap(w=>(w.offers||[]).filter(o=>(o.at||0)>=w0).map(o=>o.uid))].filter(Boolean));
   const memIds=new Set(mem.map(m=>m.uid)), weekly=[...actW].filter(u=>memIds.has(u)).length;
   const total=+storeCfg().staffTotal||0;
   const saved=selfOk*REPORT_MIN.self+notices.length*REPORT_MIN.notice+ins.length*REPORT_MIN.punch+reqs.length*REPORT_MIN.req+sw.filter(s=>s.status==="approved").length*REPORT_MIN.swap;
