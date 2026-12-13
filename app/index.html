@@ -2568,7 +2568,7 @@ function renderHome(){
   <div class="cols"><div>
   <div class="sec">返事待ちの質問</div>`;
   if(!open.length)h+=`<div class="card"><div class="small">返事待ちはありません 🎉</div></div>`;
-  for(const q of open.sort((a,b)=>a.createdAt-b.createdAt))h+=`<div class="card warn"><div class="qitem"><span class="avatar">${q.anon?"？":`<span data-n="${esc(q.askerId)}">${esc((memberName(q.askerId)||"ス").slice(0,1))}</span>`}</span><div class="qb"><div class="act small"><b style="color:var(--ink)">${q.anon?"名前なし":`<span data-n="${esc(q.askerId)}">${esc(memberName(q.askerId)||"スタッフ")}</span>`}</b><span class="pill mute">${esc(q.category||"その他")}</span><span style="margin-left:auto">${ago(q.createdAt)}</span></div>${q.img?`<img class="qimg" src="${q.img}" alt="スタッフが送った写真">`:""}<div class="qt">${esc(q.text)}</div>${jaLine(q.text)}<label for="a-${q.id}" hidden>回答</label><textarea id="a-${q.id}" placeholder="返事を書く"></textarea><div class="act"><button class="btn" data-answer="${q.id}">送る</button><label class="check"><input type="checkbox" id="l-${q.id}" checked> AIにも教える</label></div></div></div></div>`;
+  for(const q of open.sort((a,b)=>a.createdAt-b.createdAt))h+=`<div class="card warn"><div class="qitem"><span class="avatar">${q.anon?"？":`<span data-n="${esc(q.askerId)}">${esc((memberName(q.askerId)||"ス").slice(0,1))}</span>`}</span><div class="qb"><div class="act small"><b style="color:var(--ink)">${q.anon?"名前なし":`<span data-n="${esc(q.askerId)}">${esc(memberName(q.askerId)||"スタッフ")}</span>`}</b><span class="pill mute">${esc(q.category||"その他")}</span><span style="margin-left:auto">${ago(q.createdAt)}</span></div>${q.img?`<img class="qimg" src="${q.img}" alt="スタッフが送った写真">`:""}<div class="qt">${esc(q.text)}</div>${jaLine(q.text)}<label for="a-${q.id}" hidden>回答</label><textarea id="a-${q.id}" placeholder="返事を書く"></textarea><div class="act"><button class="btn" data-answer="${q.id}">送る</button><label class="check"><input type="checkbox" id="l-${q.id}" checked> ${aiOn()?"AIにも教える":"マニュアルにも追加"}</label></div></div></div></div>`;
   h+=`</div><div>
   <div class="sec" id="nSec">スタッフからの連絡</div>
   <div class="mcard">${NS.length?NS.slice(0,6).map(n=>`<div class="nrow ${n.status==="seen"?"seen":""}"><span class="ne sm" style="--c:${NTYPES[n.type][2]}">${NTYPES[n.type][1]}</span><div class="nb"><b>${esc(n.name||"スタッフ")}　${nTitle(n)}</b><span class="small">${[n.reason,n.note].filter(Boolean).map(esc).join("・")}${n.reason||n.note?"・":""}${ago(n.createdAt)}</span></div>${n.status==="seen"?'<span class="pill ok">✓ 確認済み</span>':`<button class="btn" data-seen="${n.id}" style="padding:6px 14px">確認</button>`}</div>`).join(""):'<div class="nrow"><span class="small">連絡はありません</span></div>'}</div>
@@ -2622,7 +2622,7 @@ async function answerQ(id){
   const patch={status:"answered",answer:t,answeredAt:Date.now()};
   if(S.db&&!q.example){try{await S.db.collection("questions").doc(id).update(patch);if(learn)await S.db.collection("knowledge").doc("k"+Date.now().toString(36)).set({store:SC(),cat:mcatOf(q.category),q:q.text,a:t,createdAt:Date.now(),source:"店長の回答"});}catch(e){toast("保存できませんでした");return;}}
   else{Object.assign(q,patch);if(learn)S.rules.push({id:"k"+Date.now(),cat:mcatOf(q.category),q:q.text,a:t,createdAt:Date.now(),source:"店長の回答"});}
-  toast(learn?"送りました。AIも覚えました":"送りました");renderAll();
+  toast(learn?(aiOn()?"送りました。AIも覚えました":"送りました。マニュアルにも追加しました"):"送りました");renderAll();
 }
 function renderSetup(){
   const isR=S.setup==="rules", isC=S.setup==="cfg";
