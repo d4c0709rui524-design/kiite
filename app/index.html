@@ -1333,6 +1333,8 @@ html:not([lang="ja"]) body{overflow-wrap:anywhere}
 html:not([lang="ja"]) .toast{white-space:normal;max-width:calc(100% - 32px);width:max-content;text-align:center;line-height:1.4}
 html:not([lang="ja"]) #nav button{white-space:normal;line-height:1.15;text-align:center;hyphens:auto}
 .langlink{margin-top:2px;opacity:.85}
+.avatar .avimg{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.slogo{width:16px;height:16px;border-radius:4px;object-fit:cover;vertical-align:-3px;margin-right:5px;display:inline-block}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1f9446"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"></head>
 <body>
@@ -1437,10 +1439,10 @@ const PHRASES=[
   {id:"ph1",where:"入口",sit:"お客さんがお店に入ってきた。最初のひと言は？",model:"いらっしゃいませ。何名様でしょうか？"},
   {id:"ph2",where:"案内",sit:"2名のお客さんを席に案内する",model:"2名様ですね。こちらのお席へどうぞ。"},
   {id:"ph3",where:"注文",sit:"メニューを見終わったお客さんに声をかける",model:"ご注文はお決まりでしょうか？"},
-  {id:"ph4",where:"注文",sit:"「鶏の黒酢あん」と「アイスのほうじ茶ラテ」を受けた。確認しよう",model:"ご注文を繰り返します。鶏の黒酢あんがおひとつ、アイスのほうじ茶ラテがおひとつ。以上でよろしいでしょうか？"},
+  {id:"ph4",where:"注文",sit:"「焼き鳥盛り合わせ」と「ウーロン茶」を受けた。確認しよう",model:"ご注文を繰り返します。焼き鳥盛り合わせがおひとつ、ウーロン茶がおひとつ。以上でよろしいでしょうか？"},
   {id:"ph5",where:"注文",sit:"だし巻き卵は焼き上がりまで8分かかる。伝えよう",model:"だし巻き卵はお時間を8分ほどいただきますが、よろしいでしょうか？"},
   {id:"ph6",where:"提供",sit:"熱々のだし巻き卵をテーブルに出す",model:"お待たせいたしました。だし巻き卵です。熱いのでお気をつけください。"},
-  {id:"ph7",where:"注文",sit:"プリンを頼まれたけど、今日はもう売り切れ",model:"申し訳ございません。本日のプリンは売り切れてしまいました。"},
+  {id:"ph7",where:"注文",sit:"海鮮丼を頼まれたけど、今日はもう売り切れ",model:"申し訳ございません。本日の海鮮丼は売り切れてしまいました。"},
   {id:"ph8",where:"安全",sit:"「卵アレルギーなんですけど大丈夫？」と聞かれた",model:"確認してまいりますので、少々お待ちいただけますか。"},
   {id:"ph9",where:"会計",sit:"お会計。合計は1,850円",model:"お会計、1,850円でございます。"},
   {id:"ph10",where:"お見送り",sit:"お客さんが帰る",model:"ありがとうございました。またお越しくださいませ。"}
@@ -1452,7 +1454,7 @@ const ROLEPLAYS=[
 ];
 const CATS=["レジ・会計","接客","商品・メニュー","衛生・安全","シフト・勤怠","人間関係","その他"];
 const MCATS=["はじめに","接客","レジ・会計","キッチン・商品","衛生・安全","シフト・勤怠","その他"];
-const EX_ATT=()=>{const n=Date.now(),h=36e5,d=864e5;return[
+const EX_ATT=()=>[];const EX_ATT_OLD=()=>{const n=Date.now(),h=36e5,d=864e5;return[
   {id:"ea1",uid:"exA",name:"みお",type:"in",at:n-d-6*h,via:"qr"},
   {id:"ea2",uid:"exA",name:"みお",type:"out",at:n-d-1*h,via:"qr"},
   {id:"eb0",uid:"exB",name:"ゆうと",type:"in",at:n-2*d-7*h,via:"nfc"},
@@ -1461,6 +1463,245 @@ const EX_ATT=()=>{const n=Date.now(),h=36e5,d=864e5;return[
   {id:"ec1",uid:"exC",name:"はると",type:"in",at:n-1.4*h,via:"qr"}
 ].map(x=>({...x,store:"HIDAMARI",example:true}));};
 const MOOD={ok:["元気","ok"],tired:["疲れぎみ","warn"],anxious:["不安あり","warn"],upset:["気にかけたい","bad"]};
+
+/* ================= デモ店舗「かぐら亭」：アルバイト30人の理想の飲食店 ================= */
+// 「デモで見る」で使う架空のお店。日付は毎回「今日」を基準に作り直すので、いつ開いても最近のデータに見える。
+const KG_IMG="kg_";
+const KG_STAFF=[
+  // [uid, 名前, ふりがな, 年齢, 性別, 担当, 経験日数, 属性, 言語, 写真番号, 登録済み]
+  ["local-me","佐藤 ひなた","さとう ひなた",20,"F","ホール",210,"大学2年","ja",3,1],
+  ["k02","鈴木 蓮","すずき れん",21,"M","キッチン",640,"大学3年・バイトリーダー","ja",4,1],
+  ["k03","田中 美咲","たなか みさき",22,"F","ホール",900,"大学4年・バイトリーダー","ja",5,1],
+  ["k04","伊藤 大翔","いとう ひろと",19,"M","ホール",18,"大学1年・新人","ja",6,1],
+  ["k05","渡辺 結衣","わたなべ ゆい",20,"F","ホール",320,"大学2年","ja",7,1],
+  ["k06","山本 颯太","やまもと そうた",21,"M","キッチン",450,"大学3年","ja",8,1],
+  ["k07","中村 さくら","なかむら さくら",17,"F","ホール",150,"高校2年","ja",9,1],
+  ["k08","小林 陽斗","こばやし はると",16,"M","仕込み・洗い場",12,"高校1年・新人","ja",10,1],
+  ["k09","加藤 莉子","かとう りこ",17,"F","ホール",380,"高校3年","ja",11,1],
+  ["k10","吉田 湊","よしだ みなと",17,"M","仕込み・洗い場",9,"高校2年・新人","ja",12,0],
+  ["k11","山田 花音","やまだ かのん",23,"F","ホール",520,"大学院1年","ja",13,1],
+  ["k12","佐々木 悠真","ささき ゆうま",20,"M","キッチン",260,"大学2年","ja",14,1],
+  ["k13","山口 葵","やまぐち あおい",19,"F","ホール",25,"大学1年・新人","ja",15,1],
+  ["k14","松本 翔","まつもと しょう",22,"M","キッチン",820,"大学4年","ja",16,1],
+  ["k15","井上 七海","いのうえ ななみ",21,"F","ホール",400,"大学3年","ja",17,1],
+  ["k16","木村 拓海","きむら たくみ",20,"M","キッチン",190,"大学2年","ja",18,1],
+  ["k17","林 美月","はやし みづき",19,"F","ホール",30,"大学1年・新人","ja",19,1],
+  ["k18","斎藤 陸","さいとう りく",21,"M","仕込み・洗い場",300,"大学3年","ja",20,1],
+  ["k19","清水 彩花","しみず あやか",22,"F","ホール",700,"大学4年","ja",21,1],
+  ["k20","山崎 大和","やまざき やまと",20,"M","キッチン",230,"大学2年","ja",22,1],
+  ["k21","森 千尋","もり ちひろ",34,"F","仕込み・洗い場",40,"主婦・ランチ中心","ja",23,0],
+  ["k22","池田 誠","いけだ まこと",27,"M","キッチン",1100,"フリーター・ベテラン","ja",24,1],
+  ["k23","橋本 心春","はしもと こはる",20,"F","ホール",280,"大学2年","ja",25,1],
+  ["k24","石川 隼","いしかわ しゅん",19,"M","ホール",22,"大学1年・新人","ja",26,1],
+  ["k25","前田 結菜","まえだ ゆいな",21,"F","ホール",360,"大学3年","ja",27,1],
+  ["k26","グエン・ティ・ラン","Nguyen Thi Lan",23,"F","キッチン",420,"ベトナム出身・専門学校","vi",28,1],
+  ["k27","ラジ・タパ","Raj Thapa",24,"M","仕込み・洗い場",300,"ネパール出身・大学","ne",29,1],
+  ["k28","王 雨涵","Wang Yuhan",21,"F","ホール",250,"中国出身・大学3年","zh",30,1],
+  ["k29","アウン・ミン","Aung Min",25,"M","キッチン",180,"ミャンマー出身・専門学校","my",31,1],
+  ["k30","デウィ・ラハユ","Dewi Rahayu",22,"F","ホール",140,"インドネシア出身・大学","id",32,1]
+];
+const KG_MGR={name:"森田 健一",photo:1}, KG_SUB={name:"高橋 真由美",photo:2};
+const KG_PRODUCTS=[
+  // [名前, よみ, 説明, アレルギー, 値段, 写真番号]
+  ["焼き鳥盛り合わせ（5本）","やきとりもりあわせ","備長炭で焼く名物。もも・ねぎま・つくね・皮・ハツ。塩とタレを選んでもらう。","小麦・大豆（タレ）",980,1],
+  ["ねぎま串（2本）","ねぎまくし","下仁田ねぎと鶏もも。迷っている人にまずすすめる一本。","小麦・大豆（タレ）",420,2],
+  ["月見つくね","つきみつくね","卵黄をからめて食べる。卵アレルギーの人には卵黄なしで出せる。","卵・小麦・大豆",480,3],
+  ["だし巻き玉子","だしまきたまご","注文ごとに焼く。提供まで約8分と伝える。","卵・小麦・大豆",580,4],
+  ["刺身盛り合わせ","さしみもりあわせ","その日の仕入れで5種。内容はホワイトボードを確認。","魚介類",1580,5],
+  ["鯛のカルパッチョ","たいのかるぱっちょ","柚子胡椒のドレッシング。女性のお客さんに人気。","魚介類・大豆",880,6],
+  ["鶏の唐揚げ","とりのからあげ","にんにく醤油の下味。5個。レモンは別皿で出す。","小麦・大豆",690,7],
+  ["揚げ出し豆腐","あげだしどうふ","だしあんかけ。熱いので「お気をつけください」と一言。","大豆・小麦",520,8],
+  ["ポテトサラダ","ぽてとさらだ","燻製たまご入りの自家製。","卵・乳",480,9],
+  ["枝豆","えだまめ","最初の一品として早く出す（1分以内）。","大豆",380,10],
+  ["冷やしトマト","ひやしとまと","塩をふって出す。マヨネーズ希望は別添え。","なし",420,11],
+  ["牛すじ煮込み","ぎゅうすじにこみ","8時間煮込んだ看板の一品。ご飯と合わせる人も多い。","小麦・大豆",680,12],
+  ["ホッケの開き","ほっけのひらき","大きいので2〜3人向けとすすめる。焼き上がり約12分。","魚介類",880,13],
+  ["銀だらの西京焼き","ぎんだらのさいきょうやき","白味噌に2日漬ける。焦げやすいのでキッチンに先に伝える。","魚介類・大豆",1180,14],
+  ["だし茶漬け","だしちゃづけ","しめの定番。鯛・梅・鮭から選べる。","魚介類・大豆",580,15],
+  ["鯛めし土鍋","たいめしどなべ","炊き上がりまで25分。早めの注文をすすめる。2〜3人前。","魚介類・大豆・小麦",1980,16],
+  ["炙りしめ鯖","あぶりしめさば","目の前でバーナーで炙る。火を使うので周りを確認。","魚介類・大豆",780,17],
+  ["天ぷら盛り合わせ","てんぷらもりあわせ","海老2本と季節の野菜。塩と天つゆ。","えび・小麦・卵",1280,18],
+  ["和風シーザーサラダ","わふうしーざーさらだ","温玉をくずして混ぜてから食べてもらう。","卵・乳・小麦",780,19],
+  ["もつ鍋","もつなべ","2人前から。しめはちゃんぽん麺か雑炊。","小麦・大豆",1680,20],
+  ["焼きおにぎり（2個）","やきおにぎり","醤油を塗って炭火で焼く。","小麦・大豆",480,21],
+  ["炭火焼き鳥丼（ランチ）","すみびやきとりどん","ランチの一番人気。味噌汁・漬物つき。大盛り無料。","小麦・大豆",950,22],
+  ["焼き魚定食（ランチ）","やきざかなていしょく","日替わりの魚。ご飯・味噌汁・小鉢つき。","魚介類・大豆",1050,23],
+  ["唐揚げ定食（ランチ）","からあげていしょく","唐揚げ6個。ご飯おかわり1回無料。","小麦・大豆",980,24],
+  ["海鮮丼（ランチ）","かいせんどん","1日15食限定。売り切れたら入口の札を裏返す。","魚介類・大豆",1380,25],
+  ["親子丼（ランチ）","おやこどん","名古屋コーチンの卵。半熟で出す。","卵・小麦・大豆",980,26],
+  ["鶏白湯うどん","とりぱいたんうどん","鶏ガラを6時間炊いたスープ。しめにもランチにも。","小麦・大豆",850,27],
+  ["抹茶パフェ","まっちゃぱふぇ","宇治抹茶のアイスとわらび餅。","乳・小麦・大豆",720,28],
+  ["わらび餅","わらびもち","黒蜜ときな粉。","大豆",480,29],
+  ["ほうじ茶アイス","ほうじちゃあいす","自家製。最後の一品にすすめる。","乳・卵",420,30],
+  ["生ビール","なまびーる","中ジョッキ。泡は3割が目安。20歳未満には出さない。","小麦",620,31],
+  ["レモンサワー","れもんさわー","国産レモンを丸ごと凍らせて使う。","なし",520,32],
+  ["ハイボール","はいぼーる","氷を入れてからウイスキー、最後に炭酸。混ぜるのは1回だけ。","なし",520,33],
+  ["梅酒ソーダ","うめしゅそーだ","自家製梅酒。ロック・水割りも可。","なし",580,34],
+  ["日本酒（冷）","にほんしゅ","今月の3種から。飲み比べセットもある。","なし",780,35],
+  ["ウーロン茶","うーろんちゃ","ソフトドリンクはおかわり1回無料（ランチのみ）。","なし",350,36],
+  ["自家製ジンジャーエール","じかせいじんじゃーえーる","生姜を煮出したシロップ。辛口。","なし",480,37],
+  ["ゆず蜜サイダー","ゆずみつさいだー","子どもにも人気。ノンアルコール。","なし",480,38],
+  ["抹茶ラテ","まっちゃらて","ホット／アイス。豆乳に変更＋50円。","乳（豆乳変更で大豆）",520,39],
+  ["黒糖ほうじ茶ラテ","こくとうほうじちゃらて","冬限定。ホットのみ。","乳",550,40]
+];
+const KG_RULES=[
+  // お店独自のルール（店長が書いたもの）
+  ["はじめに","出勤したら最初にやること","①裏口のポスターにスマホでタッチ（出勤）②手洗い・アルコール③作務衣と前掛け④店長かリーダーに「おはようございます」。夜からの出勤でも「おはようございます」で統一。",1,1],
+  ["はじめに","制服・身だしなみ","紺の作務衣と前掛けは貸し出し。黒のズボンと黒い靴は自分で用意。髪が肩についたら結ぶ。ネイル・香水は禁止。",1,1],
+  ["はじめに","荷物・ロッカーの場所","事務所の奥のロッカー。鍵は自分の名前のものを使い、帰るときは開けたままにしない。貴重品は自己管理。",0,1],
+  ["はじめに","まかない・休憩","6時間を超える勤務は45分休憩。まかないは1食無料（キッチンの池田さんが作る）。休憩は事務所で。ピーク（12〜13時・18〜20時）は避ける。",0,0],
+  ["はじめに","交通費・自転車","交通費は1日600円まで実費。自転車は店の裏の駐輪場（白線の内側）。表の通りには置かない。",0,0],
+  ["シフト・勤怠","急な欠席・遅刻の連絡","アプリの「連絡」から送る。開店2時間前を過ぎたら、アプリに加えて店長の携帯にも電話する。",1,0],
+  ["シフト・勤怠","シフトの決まり方・締め切り","毎月10〜25日にアプリで翌月の希望を出す。27日に確定してアプリに出る。出した後の変更は「交代を募集」を使う。",1,0],
+  ["シフト・勤怠","高校生の勤務時間","18歳未満は22時までに必ず退勤（法律）。21時45分になったらリーダーが声をかける。自分からも上がる準備を。",1,0],
+  ["シフト・勤怠","困ったときに聞く人","店長（森田）が不在のときは副店長（高橋）、夜はバイトリーダーの鈴木さん・田中さん。",0,1],
+  ["接客","決まったあいさつ","入店「いらっしゃいませ、こんばんは！」→全員で「こんばんは！」と返す。お見送り「ありがとうございました、またお待ちしております」。",1,1],
+  ["接客","予約の受け方","電話で日時・人数・名前・電話番号・コースの有無を聞いて、レジ横の予約台帳とアプリの両方に書く。8名以上は店長に確認。",0,0],
+  ["接客","お通しの説明","お通しは1人330円。「本日のお通しは◯◯です」と一言そえて出す。断られたら下げてOK（料金もかからない）。",0,1],
+  ["接客","お店独自のサービス","誕生日のお客さんには抹茶パフェにろうそくを立てて全員で拍手（無料）。予約時に聞いておく。",0,0],
+  ["接客","よくあるクレームと対応","料理が遅い→謝って目安の時間を伝え、キッチンに確認してリーダーに報告。自分で値引きはしない。",1,0],
+  ["接客","外国のお客さん","英語・中国語のメニューはレジ下。指さしでOK。ラン・王さんがいれば手伝ってもらう。",0,0],
+  ["レジ・会計","使える支払い方法","現金・クレジットカード・PayPay・交通系IC。割り勘はPayPayだけ不可（1会計1支払い）。",0,0],
+  ["レジ・会計","レジ締めの手順","閉店後に「精算」→現金を種類ごとに数える→精算レシートと合わせる→1,000円以上ずれたら店長に電話。締めはリーダー以上。",0,0],
+  ["レジ・会計","割引・クーポン","ホットペッパーのクーポンは1会計1枚。学生証提示でランチ大盛り無料。他の割引との併用不可。",0,0],
+  ["レジ・会計","領収書の出し方","レジの「領収書」ボタン。宛名と但し書き（お食事代）を聞いて手書き。インボイス番号は印字される。",0,0],
+  ["キッチン・商品","看板メニュー・おすすめ","迷っているお客さんには「焼き鳥盛り合わせ」と「牛すじ煮込み」。しめは「鯛めし土鍋」（25分かかるので早めに）。",1,1],
+  ["キッチン・商品","アレルギー表の場所","レジ横の青いファイル。わからないときは「確認してまいります」と言って、必ずキッチンに聞く。自分で「大丈夫です」と言わない。",1,1],
+  ["キッチン・商品","売り切れのとき","キッチンから声がかかったら、ホワイトボードに書いてインカムで全員に共有。注文を取る前にお客さんに伝える。",0,0],
+  ["キッチン・商品","20歳未満にお酒を出さない","若く見えるお客さんには「年齢確認できるものはお持ちですか」と聞く。高校生スタッフはお酒を運ぶのはOK、作るのはNG。",1,1],
+  ["衛生・安全","手洗いのタイミング","出勤時・トイレの後・休憩後・生の肉や魚をさわった後・ゴミを捨てた後。30秒、指の間と爪も。",1,1],
+  ["衛生・安全","やけど・けがをしたとき","すぐ流水で冷やしてリーダーに言う。救急箱は事務所の棚の上段。我慢しない。",0,1],
+  ["衛生・安全","消火器・救急箱の場所","消火器はキッチン入口と客席奥の2か所。救急箱は事務所の棚の上段。",0,0],
+  ["衛生・安全","ゴミ出しの場所と曜日","ビル裏のゴミ置き場。燃えるゴミは月・木、瓶缶は水。油は専用タンクへ。",0,0],
+  ["衛生・安全","鍵・戸締り","最後の人が裏口を閉めて、鍵はリーダーが事務所の金庫へ。ガスの元栓は2人で確認。",0,0],
+  ["その他","インカムの使い方","ボタンを押してから1秒待って話す。「◯番テーブル、お冷やお願いします」のように短く。",0,1],
+  ["その他","SNSのルール","お店の中・お客さん・他のスタッフの写真は投稿しない。お店の公式アカウントの投稿をシェアするのはOK。",0,0]
+];
+const KG_ANSWERS=[
+  // 店長の回答（スタッフの質問に店長が答えて、マニュアルになったもの）
+  ["k04","接客","お客さんに「おすすめの日本酒は？」と聞かれたら？","今月は「十四代」が入荷。辛口が好きなら「黒龍」。迷ったら飲み比べセット（3種980円）をすすめてね。",9],
+  ["k13","レジ・会計","PayPayで割り勘したいと言われたら？","PayPayは1会計1回しか使えないので、どなたか1人がまとめて払い、あとで送金してもらう形をお願いしてください。",8],
+  ["k17","キッチン・商品","鯛めし土鍋を頼まれたのがラストオーダー直前だったら？","25分かかるので、L.O.の20分前を過ぎたら「お時間が足りないので」とお断りしてOK。だし茶漬けをすすめて。",7],
+  ["k08","衛生・安全","洗い場の洗剤が切れたら？","事務所の棚の下段に予備があります。最後の1本を使ったら、ホワイトボードの「発注」に書いてね。",6],
+  ["k26","シフト・勤怠","学校の試験期間で2週間シフトを減らしたいときは？","アプリのシフト希望で減らして出してOK。早めに分かれば、交代の募集も使ってください。気にしなくて大丈夫。",5],
+  ["k24","接客","子ども用の食器はある？","レジ下の引き出しに子ども用の取り皿・スプーン・フォークがあります。椅子はお座敷の奥に2脚。",4],
+  ["k30","キッチン・商品","豚肉が入っていないメニューを聞かれたら？","アレルギー表の青いファイルに「豚」の列があります。焼き鳥のタレ・もつ鍋・餃子は豚を使うので注意。迷ったらキッチンに確認。",3],
+  ["k10","接客","お会計で1万円札しかないと言われて、お釣りが足りないときは？","事務所の金庫に両替用の千円札があります。リーダーか店長に声をかけて出してもらってください。",2]
+];
+const KG_OPEN_Q=[
+  ["k17","キッチン・商品","今日入荷した日本酒の名前と味の特徴を教えてほしいです",false,0.06],
+  ["k13","接客","団体の予約で、飲み放題の時間を延長したいと言われたらどうすれば？",true,0.15]
+];
+const KG_ASK=[
+  // 自己解決した質問の例（カテゴリ、本文）
+  ["レジ・会計","レジ締めのやり方"],["接客","予約の電話の受け方"],["キッチン・商品","アレルギー表はどこ？"],["シフト・勤怠","休憩は何分？"],
+  ["キッチン・商品","鯛めしは何分かかる？"],["接客","お通しを断られたら？"],["レジ・会計","領収書の出し方"],["衛生・安全","消火器の場所"],
+  ["接客","誕生日のサービスは？"],["キッチン・商品","おすすめを聞かれたら"],["シフト・勤怠","高校生は何時まで？"],["その他","インカムの使い方"],
+  ["レジ・会計","使える支払い方法"],["接客","外国のお客さんの対応"],["キッチン・商品","売り切れのとき"],["衛生・安全","ゴミ出しの曜日"]
+];
+function kgRand(seed){ let a=seed>>>0; return ()=>{ a+=0x6D2B79F5; let t=a; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function buildKaguraDemo(){
+  const R=kgRand(30), pick=a=>a[Math.floor(R()*a.length)], code="KAGURA", now=Date.now(), H=36e5, D=864e5;
+  const t0=new Date(); t0.setHours(0,0,0,0); const today=t0.getTime();
+  const iso=ms=>{ const d=new Date(ms); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+  const at=(dayMs,hm)=>{ const [h,m]=hm.split(":").map(Number); return dayMs+h*H+m*6e4; };
+  const staff=KG_STAFF.map(([uid,name,kana,age,sex,pos,days,note,lang,ph,reg])=>({uid,name,kana,age,sex,pos,days,note,lang,photo:KG_IMG+"s"+String(ph).padStart(2,"0")+".jpg",reg:!!reg}));
+  const members=staff.filter(s=>s.reg).map(s=>({id:s.uid,uid:s.uid,name:s.name,kana:s.kana,age:s.age,minor:s.age<18,stores:[code],status:"active",pos:s.pos,lang:s.lang,photo:s.photo,note:s.note,createdAt:now-s.days*D}));
+  const byU=u=>staff.find(s=>s.uid===u);
+  members.push({id:"k31",uid:"k31",name:"岡田 優斗",kana:"おかだ ゆうと",age:19,stores:[code],status:"pending",pos:"ホール",createdAt:now-3*H});
+  // ---- シフト：過去28日〜先14日。火曜定休。ランチ（11時台）とディナー（17時〜）----
+  const shifts=[], att=[], notices=[], attfix=[];
+  const lunchP=staff.filter(s=>["k21","k22","k27","k28","k11","k19","k06","k15","k26","k30","k14","k03"].includes(s.uid));
+  const minor=s=>s.age<18;
+  const load={}; staff.forEach(s=>load[s.uid]=0);
+  const want=s=>s.uid==="local-me"?3:/新人/.test(s.note)?2:minor(s)?2:/ベテラン|リーダー/.test(s.note)?4:3;
+  for(let k=-28;k<=14;k++){
+    const day=today+k*D, dt=new Date(day), wd=dt.getDay(); if(wd===2) continue;
+    const wk=Math.floor((k+28)/7); if(dt.getDay()===1&&k>-28) staff.forEach(s=>load[s.uid]=0);
+    const wkend=wd===5||wd===6||wd===0;
+    const take=(pool,n,start,end)=>{ const c=pool.filter(s=>!shifts.some(x=>x.date===iso(day)&&x.uid===s.uid)).sort((a,b)=>(load[a.uid]/want(a))-(load[b.uid]/want(b))||R()-.5).slice(0,n);
+      c.forEach(s=>{ const e=minor(s)&&end>"22:00"?"22:00":end; shifts.push({id:"sh_"+iso(day)+"_"+s.uid,store:code,uid:s.uid,name:s.name,date:iso(day),start,end:e,createdAt:day-12*D}); load[s.uid]++; }); };
+    take(lunchP,wkend?6:4,"10:30","15:00");
+    take(staff.filter(s=>s.uid!=="k21"),wkend?13:10,"17:00","23:00");
+  }
+  // デモの本人（佐藤ひなた）は、今日と明日・あさってにシフト
+  const ensure=(k,start,end)=>{ const d=iso(today+k*D); if(new Date(today+k*D).getDay()===2) return; if(!shifts.some(x=>x.uid==="local-me"&&x.date===d)) shifts.push({id:"sh_"+d+"_me",store:code,uid:"local-me",name:"佐藤 ひなた",date:d,start,end,createdAt:today-10*D}); };
+  ensure(0,"17:00","22:00"); ensure(1,"17:00","23:00"); ensure(3,"10:30","15:00");
+  // ---- 出退勤：過去のシフトはすべて記録。今日のシフトは開始済みの人だけ出勤 ----
+  let ai=0; const via=()=>R()<.55?"nfc":"qr";
+  shifts.forEach(s=>{ const day=new Date(s.date+"T00:00:00").getTime(); if(day>today) return;
+    const inAt=at(day,s.start)-Math.round(3+R()*9)*6e4, outAt=at(day,s.end)+Math.round(R()*12)*6e4;
+    if(inAt>now) return;
+    const g=()=>({ok:true,d:Math.round(8+R()*45),acc:Math.round(5+R()*20)});
+    att.push({id:"a"+(ai++),store:code,uid:s.uid,name:s.name,type:"in",at:inAt,via:via(),geo:g()});
+    if(outAt<now) att.push({id:"a"+(ai++),store:code,uid:s.uid,name:s.name,type:"out",at:outAt,via:via(),geo:g()});
+  });
+  // 遅刻（連絡あり）2件・退勤の押し忘れ2件（1件は修正済み、1件は承認待ち）・場所が離れた打刻1件
+  const pastS=shifts.filter(s=>new Date(s.date+"T00:00:00").getTime()<today);
+  const late1=pastS.filter(s=>s.uid==="k12"&&s.start==="17:00").slice(-1)[0], late2=pastS.filter(s=>s.uid==="k05").slice(-2)[0];
+  [[late1,15,"電車の遅れ"],[late2,10,"学校の用事"]].forEach(([s,m,why],i)=>{ if(!s) return; const day=new Date(s.date+"T00:00:00").getTime();
+    const a=att.find(x=>x.uid===s.uid&&x.type==="in"&&iso(x.at)===s.date); if(a) a.at=at(day,s.start)+m*6e4;
+    notices.push({id:"nl"+i,store:code,uid:s.uid,name:s.name,type:"late",date:s.date,mins:m,reason:why,note:i?"":"すみません、急いで向かいます",status:"seen",createdAt:at(day,s.start)-50*6e4}); });
+  const fx1=pastS.filter(s=>s.uid==="k16").slice(-3)[0], fx2=pastS.filter(s=>s.uid==="k25").slice(-1)[0];
+  [[fx1,"approved"],[fx2,"pending"]].forEach(([s,st],i)=>{ if(!s) return; const k=att.findIndex(x=>x.uid===s.uid&&x.type==="out"&&iso(x.at)===s.date); if(k<0) return;
+    const o=att[k]; if(st==="pending") att.splice(k,1); const day=new Date(s.date+"T00:00:00").getTime();
+    const bf=att.filter(x=>x.uid===s.uid&&iso(x.at)===s.date).map(x=>({type:x.type,at:x.at})).filter(x=>!(st==="approved"&&x.type==="out"));
+    attfix.push({id:"fx"+i,store:code,uid:s.uid,name:s.name,date:s.date,in:s.start,out:s.end,reason:"退勤の打刻を忘れた",note:i?"レジ締めを手伝っていて押し忘れました":"",before:bf,status:st,createdAt:day+26*H,...(st==="approved"?{decidedAt:day+30*H}:{})}); });
+  const far=att.filter(x=>x.uid==="k20"&&x.type==="in").slice(-2)[0]; if(far) far.geo={ok:false,d:640,acc:25};
+  // 連絡：欠席・早退・今日の遅刻（未確認）
+  const fut=shifts.filter(s=>s.date>iso(today)), ab=fut.find(s=>s.uid==="k09"), le=fut.find(s=>s.uid==="k11");
+  if(ab) notices.push({id:"na",store:code,uid:"k09",name:"加藤 莉子",type:"absent",date:ab.date,reason:"学校",note:"文化祭の準備で行けなくなりました。交代も募集しています",status:"seen",createdAt:now-30*H});
+  if(le) notices.push({id:"ne",store:code,uid:"k11",name:"山田 花音",type:"early",date:le.date,reason:"学校",note:"研究室のゼミがあり、21時で上がらせてください",status:"seen",createdAt:now-52*H});
+  const tdy=shifts.filter(s=>s.date===iso(today)&&s.start==="17:00"&&s.uid!=="local-me"&&!minor(byU(s.uid)||{age:30}))[2];
+  if(tdy) notices.push({id:"nt",store:code,uid:tdy.uid,name:tdy.name,type:"late",date:tdy.date,mins:20,reason:"電車の遅れ",note:"",status:"sent",createdAt:now-35*6e4});
+  // ---- シフト交代：成立3件・募集中2件 ----
+  const swaps=[]; const sw=(s,st,offers,to,ago)=>{ if(!s) return; swaps.push({id:"w_"+s.id,store:code,shiftId:s.id,date:s.date,start:s.start,end:s.end,uid:s.uid,name:s.name,note:"",status:st,offers,createdAt:now-ago*H,...(to?{toUid:to.uid,toName:to.name,decidedAt:now-(ago-5)*H}:{})}); };
+  const p1=pastS.filter(s=>s.uid==="k07").slice(-1)[0]; if(p1){ const to=byU("k23"); sw({...p1},"approved",[{uid:to.uid,name:to.name,at:now-90*H}],to,100); }
+  const p2=fut.filter(s=>s.uid==="k14")[0]; if(p2){ const to=byU("k22"); sw({...p2},"approved",[{uid:"k20",name:"山崎 大和",at:now-40*H},{uid:to.uid,name:to.name,at:now-39*H}],to,44); }
+  const p3=fut.filter(s=>s.uid==="k19")[1]; if(p3){ const to=byU("k15"); sw({...p3},"approved",[{uid:to.uid,name:to.name,at:now-20*H}],to,26); }
+  if(ab) sw(ab,"open",[{uid:"k25",name:"前田 結菜",at:now-26*H},{uid:"k28",name:"王 雨涵",at:now-20*H}],null,29);
+  const p5=fut.filter(s=>s.uid==="k06")[2]; if(p5) sw(p5,"open",[],null,6);
+  // 交代が成立したシフトは担当を入れ替える
+  swaps.filter(w=>w.status==="approved").forEach(w=>{ const s=shifts.find(x=>x.id===w.shiftId); if(s){ s.swappedFrom=s.uid; s.uid=w.toUid; s.name=w.toName; } });
+  // ---- 来月のシフト希望（22人が提出済み）----
+  const nm=new Date(t0.getFullYear(),t0.getMonth()+1,1), mk=`${nm.getFullYear()}-${String(nm.getMonth()+1).padStart(2,"0")}`, dim=new Date(nm.getFullYear(),nm.getMonth()+1,0).getDate();
+  const shiftreqs=staff.filter(s=>s.reg&&s.uid!=="local-me").slice(0,22).map((s,i)=>{ const items=[]; for(let d=1;d<=dim;d++){ const dt=new Date(nm.getFullYear(),nm.getMonth(),d); if(dt.getDay()===2) continue; if(R()<want(s)/7){ const lunch=lunchP.includes(s)&&R()<.4; items.push({date:iso(dt.getTime()),start:lunch?"10:30":"17:00",end:lunch?"15:00":(minor(s)?"22:00":"23:00")}); } }
+    return {id:`${code}_${s.uid}_${mk}`,store:code,uid:s.uid,name:s.name,month:mk,items,status:"submitted",submittedAt:now-(1+i%9)*D+i*H}; });
+  // ---- マニュアル：居酒屋のひな形100＋お店独自30＋店長の回答8 ----
+  const tpl=(PRESET_TPLS.find(t=>/居酒屋/.test(t.kind))||{items:[]}).items;
+  const rules=[]; let rc=0;
+  tpl.forEach(x=>rules.push({id:"kb"+(rc++),store:code,cat:x.cat,q:x.q,a:x.a,source:"ACTION Uのひな形",createdAt:now-60*D+rc}));
+  KG_RULES.forEach(([cat,q,a,must,newbie])=>rules.push({id:"ks"+(rc++),store:code,cat,q,a,source:"お店の設定",must:!!must,newbie:!!newbie,createdAt:now-50*D+rc}));
+  rules.find(r=>r.q==="20歳未満にお酒を出さない").who=["ホール"];
+  rules.find(r=>r.q==="インカムの使い方").who=["ホール","キッチン"];
+  rules.push({id:"kd1",store:code,cat:"キッチン・商品",q:"冬の限定メニュー",a:"12月から「黒糖ほうじ茶ラテ」と「牡蠣の土手鍋」。牡蠣は生食不可・加熱用。",source:"お店の設定",until:now+40*D,createdAt:now-6*D});
+  rules.push({id:"kd2",store:code,cat:"接客",q:"忘年会コースの説明（準備中）",a:"5,500円・飲み放題2時間。内容は確定したら更新します。",source:"お店の設定",draft:true,createdAt:now-2*D});
+  // ---- 質問（店長に届いたもの）：回答済み8件＋未回答2件 ----
+  const sN=u=>(byU(u)||{}).name||"スタッフ";
+  const questions=[];
+  KG_ANSWERS.forEach(([u,cat,q,a,ago],i)=>{ const c=now-ago*D-(3+i)*H; questions.push({id:"qa"+i,store:code,text:q,askerId:u,anon:false,status:"answered",category:cat,createdAt:c,aiReason:"お店の情報に該当なし",answer:a,answeredAt:c+(25+i*12)*6e4});
+    rules.push({id:"kq"+i,store:code,cat:cat==="レジ・会計"?"レジ・会計":cat==="接客"?"接客":cat==="シフト・勤怠"?"シフト・勤怠":cat==="衛生・安全"?"衛生・安全":"キッチン・商品",q,a,source:"店長の回答",createdAt:c+30*6e4}); });
+  KG_OPEN_Q.forEach(([u,cat,q,anon,agoD],i)=>questions.push({id:"qo"+i,store:code,text:q,askerId:u,anon,status:"open",category:cat,createdAt:now-agoD*D,aiReason:"お店の情報に該当なし"}));
+  // ---- AI先輩への質問の記録（4週間・約90件。8割以上が自己解決）----
+  const logs=[]; const regd=staff.filter(s=>s.reg);
+  for(let i=0;i<92;i++){ const s=/新人/.test(pick(regd).note)?pick(regd):pick(regd); const nb=/新人/.test(s.note); const who=R()<.35?pick(regd.filter(x=>/新人/.test(x.note))):s;
+    const [cat,text]=pick(KG_ASK), ago=Math.pow(R(),1.3)*27*D; const ok=R()<.88;
+    logs.push({store:code,askerId:who.uid,createdAt:now-ago,category:cat,mood:"ok",moodNote:"",resolved:ok,text:ok?"":text}); }
+  logs.push({store:code,askerId:"k04",createdAt:now-2*D,category:"接客",mood:"upset",moodNote:"お客さんに強く言われて落ち込んでいる様子",resolved:true,text:""});
+  logs.push({store:code,askerId:"k04",createdAt:now-1.5*D,category:"接客",mood:"anxious",moodNote:"",resolved:true,text:""});
+  logs.push({store:code,askerId:"k13",createdAt:now-3*D,category:"レジ・会計",mood:"anxious",moodNote:"レジのミスを気にしている",resolved:true,text:""});
+  logs.push({store:code,askerId:"k13",createdAt:now-1*D,category:"レジ・会計",mood:"tired",moodNote:"",resolved:true,text:""});
+  // ---- 習熟度（学習の進み具合）----
+  const total=rules.filter(r=>!r.draft).length+KG_PRODUCTS.length;
+  const progress=regd.map(s=>{ const base=Math.min(.97,s.days/700+.15), v=/新人/.test(s.note)?.08+R()*.2:Math.min(.98,base+R()*.15); return {id:code+"_"+s.uid,uid:s.uid,store:code,done:Math.round(total*v),total,mastered:{},updatedAt:now-R()*3*D}; });
+  const products=KG_PRODUCTS.map(([name,yomi,desc,allergy,price,ph],i)=>({id:"kp"+i,store:code,name,yomi,desc,allergy,price,photo:KG_IMG+"f"+String(ph).padStart(2,"0")+".jpg",createdAt:now-55*D+i}));
+  const cfg={store:code,staffTotal:30,positions:["ホール","キッチン","仕込み・洗い場","リーダー"],
+    intro:"神楽坂の路地にある、備長炭の焼き鳥と季節の和食の居酒屋。60席（カウンター12・テーブル32・お座敷16）。ランチ11:00〜14:30、夜17:00〜23:00（L.O.22:30）。火曜定休。",
+    vibe:"常連さんが多く、活気はあるけれど落ち着いた接客。料理の説明をひと言そえるのが「かぐら亭らしさ」。",
+    callName:"さん", aiTone:"friendly", aiNG:"仕入れ先の名前、原価、ほかのスタッフの個人的なこと", aiUnknown:"ask",
+    geo:{on:true,lat:35.7016,lng:139.7404,r:150,at:now-40*D}, reqFrom:10, reqTo:25, logo:KG_IMG+"logo.jpg"};
+  return {code,staff,members,shifts,att,notices,attfix,swaps,shiftreqs,rules,questions,logs,progress,products,cfg,mgr:KG_MGR,sub:KG_SUB};
+}
 
 /* ---------------- state ---------------- */
 const S={
@@ -1503,7 +1744,7 @@ const msgKey=()=>"kiite-msgs-"+SC()+"-"+(S.demo?"demo":myId());
 function saveMsgs(){ const L=S.msgs.slice(-60), keep=L.length-8; ls(msgKey(),L.map((m,i)=>m.img&&i<keep&&String(m.img).startsWith("data:")?{...m,img:null,imgGone:true}:m)); }
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 const myId=()=>S.me||"local-me";
-const DEFAULT_STORE={code:"HIDAMARI",name:"ひだまり食堂 神楽坂店",key:"7KQ2"};
+const DEFAULT_STORE={code:"KAGURA",name:"炭火と季節料理 かぐら亭 神楽坂店",key:"KG30"};
 const storeName=()=>(S.store&&S.store.name)||DEFAULT_STORE.name;
 const SC=()=>(S.store&&S.store.code)||DEFAULT_STORE.code;
 const inStore=d=>(d.store||DEFAULT_STORE.code)===SC();
@@ -1517,7 +1758,7 @@ const findStore=code=>allStores().find(s=>s.code===String(code||"").trim().toUpp
 function applyStore(){
   const c=SC(), demo=c===DEFAULT_STORE.code, byC=a=>(a||[]).filter(inStore), asc=(a,b)=>(a.createdAt||0)-(b.createdAt||0);
   if(S.raw.knowledge===null){
-    if(!S.localData[c]) S.localData[c]=demo?{rules:EX_RULES.slice(),products:EX_PRODUCTS.slice(),questions:EX_QUESTIONS.slice()}:{rules:[],products:[],questions:[]};
+    if(!S.localData[c]) S.localData[c]=(demo&&S.kg)?{rules:S.kg.rules.slice(),products:S.kg.products.slice(),questions:S.kg.questions.slice()}:demo?{rules:EX_RULES.slice(),products:EX_PRODUCTS.slice(),questions:EX_QUESTIONS.slice()}:{rules:[],products:[],questions:[]};
     const L=S.localData[c]; S.rules=L.rules; S.products=L.products; S.questions=L.questions;
   } else {
     S.rules=byC(S.raw.knowledge).sort(asc); if(S.role==="staff") S.rules=S.rules.filter(ruleVisible);
@@ -1553,6 +1794,20 @@ const ICON={
   check:'<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
 
+
+/* 顔写真（デモ店舗のスタッフ）。なければ名前の1文字目 */
+function faceOf(uid,name){ const m=(S.raw.members||[]).find(x=>(x.uid||x.id)===uid)||(S.kg&&S.kg.staff.find(x=>x.uid===uid||(name&&x.name===name))); return m&&m.photo||null; }
+function avIn(name,uid){ const f=faceOf(uid,name); return f?`<img class="avimg" src="${esc(f)}" alt="">`:esc(String(name||"?").slice(0,1)); }
+function seedDemo(){
+  if(typeof buildKaguraDemo!=="function") return;
+  const K=buildKaguraDemo(), c=K.code, day=isoDay(new Date()); S.kg=K;
+  if(ls("kiite-demo-seed")!==day){
+    ls("kiite-shifts-"+c,K.shifts); ls("kiite-notices-"+c,K.notices); ls("kiite-att-"+c,K.att); ls("kiite-shiftreqs-"+c,K.shiftreqs); ls("kiite-swaps-"+c,K.swaps);
+    ls("kiite-avatar-local-me",K.staff[0].photo); { const m={}; K.products.slice(0,30).forEach(x=>m[x.id]=true); K.rules.filter(r=>!r.draft).slice(0,96).forEach(x=>m[x.id]=true); ["ph1","ph2","ph3","ph4","ph5","ph6","ph8","ph10","rp1"].forEach(x=>m[x]=true); ls("kiite-mastered-"+c,m); } ls("kiite-reqperiod-"+c,{from:10,to:25}); ls("kiite-demo-seed",day); S.localSwaps=null; delete S.localData[c];
+  }
+  const r=S.raw; if(S.demo&&r!==S.rawReal){ r.members=K.members; r.progress=K.progress; r.logs=K.logs; r.attfix=K.attfix; }
+  S.localCfg=S.localCfg||{}; if(!S.localCfg[c]) S.localCfg[c]={...K.cfg};
+}
 /* ================= ROLE / NAV ================= */
 function enter(role){
   S.role=role; S.myStatus=null; setTimeout(()=>checkMyStatus(),0);
@@ -1592,7 +1847,8 @@ function renderAll(){
   const map={shome:"sHome",manual:"sManual",notice:"sNotice",settings:"sSettings",notif:"sNotif",chat:"sChat",learn:"sLearn",tree:"sTree",home:"mHome",staff:"mStaff",att:"mAtt",setup:"mSetup"};
   for(const [k,v] of Object.entries(map)) $(v).hidden=S.tab!==k;
   const d=new Date();
-  $("topSub").textContent=storeName()+(S.role==="mgr"?`・${d.getMonth()+1}月${d.getDate()}日(${"日月火水木金土"[d.getDay()]})`:"");
+  { const tx=storeName()+(S.role==="mgr"?`・${d.getMonth()+1}月${d.getDate()}日(${"日月火水木金土"[d.getDay()]})`:""), lg=storeCfg().logo;
+    if(lg) $("topSub").innerHTML=`<img class="slogo" src="${esc(lg)}" alt="">${esc(tx)}`; else $("topSub").textContent=tx; }
   $("pageTitle").textContent=TITLES[S.tab]||"";
   { const pt=$("payTag"); pt.hidden=S.role!=="staff"; if(!pt.hidden){ try{ pt.innerHTML=`<small>${d.getMonth()+1}月の想定給料</small><b>${yen(monthPay())}</b>`; }catch(e){ pt.hidden=true; } } }
   $("mgrTag").hidden=S.role!=="mgr"; $("calBtn").hidden=S.role!=="staff";
@@ -1619,7 +1875,7 @@ function renderChat(){
     if(m.from==="me"){const read=S.msgs.slice(i+1).some(x=>x.from!=="me"&&x.from!=="esc");h+=`<div class="row me${nw}"><span class="rmeta">${read?"既読":""}<span>${hhmm(m.t)}</span></span><div class="col">${m.img?`<img class="chatimg" src="${m.img}" alt="送った写真">`:""}${m.text?`<div class="bubble">${esc(m.text)}</div>`:""}</div></div>`;}
     else if(m.from==="esc"){const q=S.questions.find(x=>x.id===m.qid),d=q&&q.status==="answered";h+=`<div class="sys${d?" done":""}${nw}">${d?"✓ 店長から回答あり":"店長に確認中…"}${m.anon?"・名前なし":""}</div>`;}
     else{const mg=m.from==="mgr", cont=p&&p.from===m.from;
-      h+=`<div class="row${cont?" cont":""}${nw}"><div class="avatar ${mg?"mgr":"aiav"}">${mg?"店":AIBOT}</div><div class="col">${cont?"":`<span class="who">${mg?"店長":"AI先輩"}</span>`}<div class="bline"><div class="bubble">${m.quote?`<div class="quote">${esc(m.quote)}</div>`:""}${esc(m.text)}${trLine(m.text)}</div><span class="meta">${m.t?hhmm(m.t):""}</span></div>${i===lastAi&&m.followup?`<div class="quick"><button class="chip" data-ok="1">わかった</button><button class="chip alt" data-esc="${esc(m.followup)}">店長にも聞く</button></div>`:""}${i===lastAi&&m.quick?`<div class="quick">${m.quick.map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}</div></div>`;}
+      h+=`<div class="row${cont?" cont":""}${nw}"><div class="avatar ${mg?"mgr":"aiav"}">${mg?(S.demo&&S.kg?`<img class="avimg" src="${KG_IMG}s01.jpg" alt="">`:"店"):AIBOT}</div><div class="col">${cont?"":`<span class="who">${mg?"店長":"AI先輩"}</span>`}<div class="bline"><div class="bubble">${m.quote?`<div class="quote">${esc(m.quote)}</div>`:""}${esc(m.text)}${trLine(m.text)}</div><span class="meta">${m.t?hhmm(m.t):""}</span></div>${i===lastAi&&m.followup?`<div class="quick"><button class="chip" data-ok="1">わかった</button><button class="chip alt" data-esc="${esc(m.followup)}">店長にも聞く</button></div>`:""}${i===lastAi&&m.quick?`<div class="quick">${m.quick.map(q=>`<button class="chip" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div>`:""}</div></div>`;}
   });
   if(S.busy) h+=`<div class="row new"><div class="avatar aiav">${AIBOT}</div><div class="col"><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div></div></div>`;
   S.chatCount=S.msgs.length;
@@ -1981,7 +2237,8 @@ setInterval(()=>{const el=$("elapsed");if(!el||S.tab!=="shome")return;const c=cu
 /* ================= STAFF: シフトカレンダー ================= */
 const hm2=d=>`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 function mdLabel(k){ const [y,m,d]=String(k).split("-").map(Number); return `${m}/${d}(${WD[new Date(y,m-1,d).getDay()]})`; }
-function demoShifts(uid){ const t=new Date(); t.setHours(0,0,0,0);
+function demoShifts(uid){ return []; }
+function demoShiftsOld(uid){ const t=new Date(); t.setHours(0,0,0,0);
   const P=[[-6,"17:00","21:00"],[-4,"11:00","15:00"],[-2,"17:00","22:00"],[0,"12:00","17:00"],[2,"17:00","21:00"],[3,"11:00","16:00"],[5,"17:00","22:00"],[8,"17:00","21:00"],[10,"12:00","17:00"],[12,"17:00","21:00"],[15,"11:00","15:00"],[18,"17:00","21:00"]];
   return P.map(([d,st,en],i)=>({id:"exs"+i,uid,date:isoDay(new Date(t.getTime()+d*DAY)),start:st,end:en,example:true})); }
 function myShifts(){ const me=myId(); let a=S.shifts.filter(x=>x.uid===me); if(S.demo&&SC()===DEFAULT_STORE.code) a=demoShifts(me).filter(x=>!a.some(r=>r.date===x.date)).concat(a);
@@ -2293,7 +2550,7 @@ async function sendNotice(){
   if(!S.notices.some(n=>n.id===id)) S.notices.push({id,...doc}); saveLocalNotices();
   $("sheet").hidden=true; buzz([10,30,10]); toast("店長に送りました ✓"); renderAll();
 }
-const EX_NOTICES=()=>{const n=Date.now(),t=isoDay(new Date()),tm=isoDay(new Date(n+DAY));return[
+const EX_NOTICES=()=>[];const EX_NOTICES_OLD=()=>{const n=Date.now(),t=isoDay(new Date()),tm=isoDay(new Date(n+DAY));return[
   {id:"exn1",uid:"exA",name:"みお",type:"late",date:t,mins:15,reason:"電車の遅れ",note:"",status:"sent",createdAt:n-25*6e4},
   {id:"exn2",uid:"exB",name:"ゆうと",type:"absent",date:tm,mins:0,reason:"学校",note:"テスト期間です。すみません！",status:"sent",createdAt:n-3*36e5}
 ].map(x=>({...x,store:"HIDAMARI",example:true,status:S.exSeen.has(x.id)?"seen":x.status}));};
@@ -2437,7 +2694,7 @@ function loadQR(){ if(window.qrcode) return Promise.resolve(); return new Promis
 async function drawQR(elId,text){ const el=$(elId); if(!el) return; try{ await loadQR(); const q=qrcode(0,"M"); q.addData(text); q.make(); el.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }catch(e){ el.innerHTML='<span class="small">QRを表示できません</span>'; } }
 function reqsForMgr(){
   const real=S.shiftreqs.slice(), {key,y,m}=reqMonth(), demo=SC()===DEFAULT_STORE.code;
-  const ex=(S.demo||!real.length)&&demo?[["exA","みお",[[3,"17:00-22:00"],[5,"17:00-21:00"],[10,"17:00-22:00"],[12,"12:00-17:00"],[17,"17:00-22:00"],[24,"17:00-21:00"]]],["exB","ゆうと",[[2,"11:00-15:00"],[6,"10:00-17:00"],[9,"11:00-15:00"],[13,"10:00-17:00"],[20,"11:00-15:00"]]]].map(([uid,name,it])=>({id:"exr_"+uid,uid,name,month:key,example:true,status:S.exApplied.has("exr_"+uid)?"applied":"submitted",submittedAt:Date.now()-36e5,items:it.map(([d,v])=>({date:isoDay(new Date(y,m,d)),start:v.split("-")[0],end:v.split("-")[1]}))})):[];
+  const ex=false&&(S.demo||!real.length)&&demo?[["exA","みお",[[3,"17:00-22:00"],[5,"17:00-21:00"],[10,"17:00-22:00"],[12,"12:00-17:00"],[17,"17:00-22:00"],[24,"17:00-21:00"]]],["exB","ゆうと",[[2,"11:00-15:00"],[6,"10:00-17:00"],[9,"11:00-15:00"],[13,"10:00-17:00"],[20,"11:00-15:00"]]]].map(([uid,name,it])=>({id:"exr_"+uid,uid,name,month:key,example:true,status:S.exApplied.has("exr_"+uid)?"applied":"submitted",submittedAt:Date.now()-36e5,items:it.map(([d,v])=>({date:isoDay(new Date(y,m,d)),start:v.split("-")[0],end:v.split("-")[1]}))})):[];
   return ex.concat(real).sort((a,b)=>(a.status==="applied")-(b.status==="applied")||b.submittedAt-a.submittedAt);
 }
 async function applyReq(id){
@@ -2455,7 +2712,7 @@ async function applyReq(id){
 }
 function staffDir(){
   const m=new Map();
-  if(S.demo&&SC()===DEFAULT_STORE.code){ const p=localMembers()["demo@kiite.app"]; m.set("local-me",(p&&p.name)||"デモ 太郎"); [["exA","みお"],["exB","ゆうと"],["exC","はると"]].forEach(([u,n])=>m.set(u,n)); }
+  if(S.demo&&S.kg){ S.kg.staff.forEach(x=>m.set(x.uid,x.name)); }
   (S.raw.members||[]).forEach(x=>m.set(x.uid||x.id,x.name||"スタッフ"));
   [...S.att,...S.notices,...S.shifts].forEach(x=>{ if(x.uid&&!m.has(x.uid)) m.set(x.uid,x.name||memberName(x.uid)||"スタッフ"); });
   return [...m].map(([uid,name])=>({uid,name}));
@@ -2491,7 +2748,7 @@ function renderAtt(){
   $("attList").innerHTML=`${real?"":'<div class="sample">サンプルデータを表示中</div>'}
   <div class="tiles"><div class="tile"><b style="color:#1f9446">${cnum(nowIn.length)}</b><small>いま出勤中</small></div><div class="tile"><b>${cnum(todayIn)}</b><small>今日の出勤</small></div><div class="tile"><b>${cnum(+(totalM/H).toFixed(1))}<span style="font-size:14px">h</span></b><small>今月の合計</small></div></div>
   <div class="cols"><div>
-    <div class="sec">いま出勤中</div><div class="card">${nowIn.length?nowIn.map(x=>`<div class="who-row"><span class="avatar">${esc(nameOf(x.u).slice(0,1))}</span><span>${esc(nameOf(x.u))}</span><span class="n">${hhmm(x.s.in)}〜　${fmtClock(Date.now()-x.s.in)}</span></div>`).join(""):'<div class="small">いまは誰もいません</div>'}</div>
+    <div class="sec">いま出勤中</div><div class="card">${nowIn.length?nowIn.map(x=>`<div class="who-row"><span class="avatar">${avIn(nameOf(x.u),x.u)}</span><span>${esc(nameOf(x.u))}</span><span class="n">${hhmm(x.s.in)}〜　${fmtClock(Date.now()-x.s.in)}</span></div>`).join(""):'<div class="small">いまは誰もいません</div>'}</div>
     <div class="sec">この1週間</div><div class="card" style="overflow-x:auto"><table class="wkt"><thead><tr><th></th>${days.map((d,i)=>`<th class="${i===6?"thToday":""}">${i===6?"今日":`${d.getMonth()+1}/${d.getDate()}`}<br>${WD[d.getDay()]}</th>`).join("")}</tr></thead><tbody>${rowsM.length?rowsM.map(r=>`<tr><td>${esc(nameOf(r.u))}</td>${days.map(d=>`<td>${cell(r.ss,d)}</td>`).join("")}</tr>`).join(""):`<tr><td colspan="8" class="small">まだ記録がありません</td></tr>`}</tbody></table></div>
   </div><div>
     <div class="sec">今月の集計<small><button class="btn ghost" id="csvBtn" style="padding:4px 12px">CSV</button></small></div>
@@ -2576,12 +2833,12 @@ function renderHome(){
   <div class="cols"><div>
   <div class="sec">返事待ちの質問</div>`;
   if(!open.length)h+=`<div class="card"><div class="small">返事待ちはありません 🎉</div></div>`;
-  for(const q of open.sort((a,b)=>a.createdAt-b.createdAt))h+=`<div class="card warn"><div class="qitem"><span class="avatar">${q.anon?"？":`<span data-n="${esc(q.askerId)}">${esc((memberName(q.askerId)||"ス").slice(0,1))}</span>`}</span><div class="qb"><div class="act small"><b style="color:var(--ink)">${q.anon?"名前なし":`<span data-n="${esc(q.askerId)}">${esc(memberName(q.askerId)||"スタッフ")}</span>`}</b><span class="pill mute">${esc(q.category||"その他")}</span><span style="margin-left:auto">${ago(q.createdAt)}</span></div>${q.img?`<img class="qimg" src="${q.img}" alt="スタッフが送った写真">`:""}<div class="qt">${esc(q.text)}</div>${jaLine(q.text)}<label for="a-${q.id}" hidden>回答</label><textarea id="a-${q.id}" placeholder="返事を書く"></textarea><div class="act"><button class="btn" data-answer="${q.id}">送る</button><label class="check"><input type="checkbox" id="l-${q.id}" checked> ${aiOn()?"AIにも教える":"マニュアルにも追加"}</label></div></div></div></div>`;
+  for(const q of open.sort((a,b)=>a.createdAt-b.createdAt))h+=`<div class="card warn"><div class="qitem"><span class="avatar">${q.anon?"？":avIn(memberName(q.askerId)||"ス",q.askerId)}</span><div class="qb"><div class="act small"><b style="color:var(--ink)">${q.anon?"名前なし":`<span data-n="${esc(q.askerId)}">${esc(memberName(q.askerId)||"スタッフ")}</span>`}</b><span class="pill mute">${esc(q.category||"その他")}</span><span style="margin-left:auto">${ago(q.createdAt)}</span></div>${q.img?`<img class="qimg" src="${q.img}" alt="スタッフが送った写真">`:""}<div class="qt">${esc(q.text)}</div>${jaLine(q.text)}<label for="a-${q.id}" hidden>回答</label><textarea id="a-${q.id}" placeholder="返事を書く"></textarea><div class="act"><button class="btn" data-answer="${q.id}">送る</button><label class="check"><input type="checkbox" id="l-${q.id}" checked> ${aiOn()?"AIにも教える":"マニュアルにも追加"}</label></div></div></div></div>`;
   h+=`</div><div>
   <div class="sec" id="nSec">スタッフからの連絡</div>
   <div class="mcard">${NS.length?NS.slice(0,6).map(n=>`<div class="nrow ${n.status==="seen"?"seen":""}"><span class="ne sm" style="--c:${NTYPES[n.type][2]}">${NTYPES[n.type][1]}</span><div class="nb"><b>${esc(n.name||"スタッフ")}　${nTitle(n)}</b><span class="small">${[n.reason,n.note].filter(Boolean).map(esc).join("・")}${n.reason||n.note?"・":""}${ago(n.createdAt)}</span></div>${n.status==="seen"?'<span class="pill ok">✓ 確認済み</span>':`<button class="btn" data-seen="${n.id}" style="padding:6px 14px">確認</button>`}</div>`).join(""):'<div class="nrow"><span class="small">連絡はありません</span></div>'}</div>
   <div class="sec">いま出勤中</div>
-  <button class="card linkcard" data-gotab="att">${inNow.length?`<span style="display:flex;flex-direction:column;gap:8px;flex:1">${inNow.map(x=>`<span class="who-row" style="padding:0"><span class="avatar">${esc(an(x.u).slice(0,1))}</span><span>${esc(an(x.u))}</span><span class="n">${hhmm(x.s.in)}〜</span></span>`).join("")}</span>`:'<span class="small" style="flex:1">いまは誰もいません</span>'}<span class="small">›</span></button>
+  <button class="card linkcard" data-gotab="att">${inNow.length?`<span style="display:flex;flex-direction:column;gap:8px;flex:1">${inNow.map(x=>`<span class="who-row" style="padding:0"><span class="avatar">${avIn(an(x.u),x.u)}</span><span>${esc(an(x.u))}</span><span class="n">${hhmm(x.s.in)}〜</span></span>`).join("")}</span>`:'<span class="small" style="flex:1">いまは誰もいません</span>'}<span class="small">›</span></button>
   ${care.length?`<div class="sec">気にかけたい人</div><button class="card alert linkcard" data-gotab="staff"><span style="flex:1;display:flex;flex-direction:column;gap:4px">${care.map(r=>`<b style="font-size:14px">${esc(r.label||"スタッフ")}</b><span class="small">${esc(r.moodNote||"")}</span>`).join("")}</span><span class="small">›</span></button>`:""}
   <div class="sec">今週の困りごと</div>
   <div class="card">${top.length?top.map(([c,n])=>`<div class="hbar"><span>${esc(c)}</span><span class="track"><i style="width:${Math.round(n/max*100)}%"></i></span><span>${n}</span></div>`).join(""):'<div class="small">まだありません</div>'}</div>
@@ -2603,7 +2860,7 @@ function renderStaff(){
   let h=`${joinHtml()}${rows[0]&&rows[0].example?'<div class="sample">サンプルデータを表示中</div>':""}<div class="staffgrid">`;
   for(const r of rows){
     const [ml,mc]=MOOD[r.mood]||MOOD.ok, pct=Math.round(r.mastery*100);
-    h+=`<button class="staff ${r.mood==="upset"?"card alert":""}" data-open="${esc(r.id)}"><div class="l1"><span class="avatar" style="--mring:${r.mood==="upset"?"var(--danger)":r.mood==="ok"?"#1f9446":"var(--amber)"}">${esc((r.label||"ス").slice(0,1))}</span><span class="nm" data-n="${esc(r.id)}">${esc(r.label||"スタッフ")}</span><span class="pill ${mc}">${ml}</span></div>
+    h+=`<button class="staff ${r.mood==="upset"?"card alert":""}" data-open="${esc(r.id)}"><div class="l1"><span class="avatar" style="--mring:${r.mood==="upset"?"var(--danger)":r.mood==="ok"?"#1f9446":"var(--amber)"}">${avIn(r.label||"ス",r.id)}</span><span class="nm" data-n="${esc(r.id)}">${esc(r.label||"スタッフ")}</span><span class="pill ${mc}">${ml}</span></div>
     <div class="l2"><div class="meter"><i style="width:${pct}%"></i></div><span class="n">${pct}%</span><span>苦手：${esc(r.top)}</span></div>`;
     if(S.open===r.id){
       h+=`<div class="detail">${r.moodNote?`<div><div class="lab">気持ちのサイン（AIの要約）</div>${esc(r.moodNote)}</div>`:""}
@@ -2763,7 +3020,7 @@ function renderSettings(){
   <div class="hero plain">
     <div class="avwrap"><div class="av" ${av?`style="background-image:url(${av})"`:""}>${av?"":esc(name.split(/\s/).pop().slice(0,1))}</div><label class="avcam" aria-label="アイコンを変える">${CAM}<input type="file" accept="image/*" id="avIn" hidden></label></div>
     <b class="hname">${esc(name)}</b>
-    <span class="hstore">${esc(storeName())}</span>
+    <span class="hstore">${storeCfg().logo?`<img class="slogo" src="${esc(storeCfg().logo)}" alt="">`:""}${esc(storeName())}</span>
   </div>
   ${false?`<div class="bgpick">${BGS.map(([v,l])=>`<button class="bgo${bg===v?" on":""}" data-bg="${v}" style="background-image:${bgCss(v)}"><span>${l}</span></button>`).join("")}<label class="bgo up"><span>${PIC}写真</span><input type="file" accept="image/*" id="bgIn" hidden></label></div>`:""}
   <div class="sstats"><div><b>${hrs.toFixed(1)}<small>h</small></b><span>今月の勤務</span></div><div><b>${yen(pay)}</b><span>想定給料</span></div><div><b>${days}<small>日</small></b><span>今月の出勤</span></div><div><b>${done}<small>/${total}</small></b><span>覚えた</span></div></div>
@@ -3364,8 +3621,8 @@ function logEv(type,extra){ if(!S.db||S.demo) return; try{ const id="e"+Date.now
 function joinHtml(){
   const M=storeMembers(), pend=M.filter(m=>memStatus(m)==="pending"), act=M.filter(m=>memStatus(m)!=="pending");
   let h="";
-  if(pend.length) h+=`<div class="sec" id="joinSec">新しいスタッフの参加申請 <span class="pill warn">${pend.length}</span></div><div class="mcard">${pend.map(m=>`<div class="joinrow"><span class="avatar">${esc((m.name||"?").slice(0,1))}</span><div class="jb"><b>${esc(m.name||"名前なし")}</b><small>${esc(m.kana||"")}${m.age?`・${m.age}歳`:""}${m.minor?"・18歳未満":""}</small></div><button class="btn ghost sm" data-join="no:${esc(m.uid)}">断る</button><button class="btn sm" data-join="ok:${esc(m.uid)}">承認する</button></div>`).join("")}</div>`;
-  if(act.length) h+=`<details class="memmgr"><summary>メンバーの管理（${act.filter(m=>memStatus(m)==="active").length}人${act.some(m=>memStatus(m)==="inactive")?`・停止中 ${act.filter(m=>memStatus(m)==="inactive").length}人`:""}）</summary>${act.map(m=>`<div class="joinrow"><span class="avatar">${esc((m.name||"?").slice(0,1))}</span><div class="jb"><b>${esc(m.name||"名前なし")}</b><small>${memStatus(m)==="inactive"?"アクセス停止中（勤怠の記録は残っています）":"参加中"}</small></div>${memStatus(m)==="inactive"?`<button class="btn ghost sm" data-join="re:${esc(m.uid)}">アクセスを再開</button>`:`<button class="btn ghost sm" data-join="stop:${esc(m.uid)}" style="color:#c23743">アクセスを停止</button>`}</div>`).join("")}</details>`;
+  if(pend.length) h+=`<div class="sec" id="joinSec">新しいスタッフの参加申請 <span class="pill warn">${pend.length}</span></div><div class="mcard">${pend.map(m=>`<div class="joinrow"><span class="avatar">${avIn(m.name||"?",m.uid)}</span><div class="jb"><b>${esc(m.name||"名前なし")}</b><small>${esc(m.kana||"")}${m.age?`・${m.age}歳`:""}${m.minor?"・18歳未満":""}</small></div><button class="btn ghost sm" data-join="no:${esc(m.uid)}">断る</button><button class="btn sm" data-join="ok:${esc(m.uid)}">承認する</button></div>`).join("")}</div>`;
+  if(act.length) h+=`<details class="memmgr"><summary>メンバーの管理（${act.filter(m=>memStatus(m)==="active").length}人${act.some(m=>memStatus(m)==="inactive")?`・停止中 ${act.filter(m=>memStatus(m)==="inactive").length}人`:""}）</summary>${act.map(m=>`<div class="joinrow"><span class="avatar">${avIn(m.name||"?",m.uid)}</span><div class="jb"><b>${esc(m.name||"名前なし")}</b><small>${memStatus(m)==="inactive"?"アクセス停止中（勤怠の記録は残っています）":"参加中"}</small></div>${memStatus(m)==="inactive"?`<button class="btn ghost sm" data-join="re:${esc(m.uid)}">アクセスを再開</button>`:`<button class="btn ghost sm" data-join="stop:${esc(m.uid)}" style="color:#c23743">アクセスを停止</button>`}</div>`).join("")}</details>`;
   return h;
 }
 async function setMemberStatus(uid,status){
@@ -4045,8 +4302,8 @@ function demoCard(){
   <div class="two"><button data-demo="staff"><b>アルバイト</b><small>スマホ</small></button><button data-demo="mgr"><b>オーナー</b><small>PC</small></button></div></div>`;
 }
 async function startDemo(role){
-  S.demo=true; ls("kiite-demo",true); S.store=DEFAULT_STORE;
-  if(role==="staff"){ S.profile=localMembers()["demo@kiite.app"]||{name:"デモ 太郎",email:"demo@kiite.app",age:20,stores:[DEFAULT_STORE.code],createdAt:Date.now(),demo:true}; await saveMember(S.profile); }
+  S.demo=true; ls("kiite-demo",true); S.store=DEFAULT_STORE; seedDemo();
+  if(role==="staff"){ S.profile={name:"佐藤 ひなた",email:"demo@kiite.app",age:20,stores:[DEFAULT_STORE.code],createdAt:Date.now()-210*DAY,demo:true}; await saveMember(S.profile); }
   enter(role);
   
 }
@@ -4300,7 +4557,7 @@ document.querySelectorAll('link[media="print"][href*="fonts.googleapis"]').forEa
 (function boot(){
   S.pendingPunch=readPunchParams(location.href);
   addEventListener("hashchange",()=>{ const p=readPunchParams(location.href); if(p){ S.pendingPunch=p; if(S.role==='staff') runPending(); } });
-  S.demo=!!ls("kiite-demo");
+  S.demo=!!ls("kiite-demo"); if(S.demo) seedDemo();
   S.announced=new Set(ls("kiite-ann")||[]);
   const sess=ls("kiite-session");
   const go=()=>{
