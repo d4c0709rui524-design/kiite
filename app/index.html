@@ -2674,13 +2674,17 @@ function shrink(file){
 async function setPhoto(id,file){
   try{
     const blob=await shrink(file);
+    let saved=false;
     if(S.assets&&S.db){
-      const a=await S.assets.upload(blob);
-      await S.db.collection("products").doc(id).update({photoId:a.id});
-    } else {
-      const url=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob);});
-      const p=S.products.find(x=>x.id===id); if(p) p.photo=url;
-      if(S.db) toast("写真は管理者（編集権限）だけが保存できます。この端末でだけ表示します");
+      try{ const a=await S.assets.upload(blob); await S.db.collection("products").doc(id).update({photoId:a.id}); saved=true; }catch(e){}
+    }
+    if(!saved){
+      // 写真置き場が使えない環境（アプリ版・ブラウザ版）は、小さくして商品データの中に保存する
+      const small=await shrinkTo(blob,480,.72).catch(()=>blob);
+      const url=await blobUrl(small);
+      if(S.db) await S.db.collection("products").doc(id).update({photo:url,photoId:""});
+      const p=S.products.find(x=>x.id===id); if(p){ p.photo=url; p.photoId=""; }
+      const L=S.localData&&S.localData[SC()]; if(!S.db&&L) L.products=S.products;
     }
     toast("写真を登録しました"); renderAll();
   }catch(e){ toast("写真を登録できませんでした"); }
