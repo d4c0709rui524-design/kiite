@@ -421,6 +421,44 @@ span.ai>img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
 .senpai{position:absolute;right:-30px;top:-170px;width:240px;-webkit-mask-image:radial-gradient(circle at 50% 48%,#000 48%,transparent 66%);mask-image:radial-gradient(circle at 50% 48%,#000 48%,transparent 66%);z-index:2;pointer-events:none;animation:bob 5s ease-in-out infinite}
 .aiwrap .chatbox{position:relative;z-index:1}
 @media(max-width:900px){.senpai{width:170px;top:-120px;right:-10px}.aiwrap{margin-top:90px}}
+
+/* ===== video buttons & player ===== */
+.vbtn{display:inline-flex;align-items:center;gap:14px;min-height:64px;padding:8px 22px 8px 8px;border-radius:999px;border:0;cursor:pointer;text-align:left;font:inherit;color:var(--ink);
+  background:linear-gradient(155deg,#fff,#f8f4ea);box-shadow:inset 0 1px 0 #fff,0 3px 0 #e4dccb,0 12px 24px -10px rgba(60,50,20,.35);transition:transform 160ms ease,box-shadow 160ms ease;margin-top:18px}
+.vbtn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 #fff,0 0 0 #e4dccb,0 4px 10px -6px rgba(60,50,20,.35)}
+@media(hover:hover){.vbtn:hover{transform:translateY(-2px)}}
+.vbtn .cv{position:relative;flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #fff,0 3px 8px rgba(35,55,44,.25)}
+.vbtn .cv img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.vbtn .cv::after{content:"";position:absolute;inset:0;background:rgba(23,100,60,.35)}
+.vbtn .pl{position:absolute;inset:0;display:grid;place-items:center;z-index:1}
+.vbtn .pl svg{width:18px;height:18px;color:#fff;margin-left:2px}
+.vbtn b{display:block;font:700 15px/1.35 "ZM";letter-spacing:.02em}
+.vbtn small{display:block;font:500 12px/1.4 "ZK";color:var(--ink3)}
+.vrow{display:flex;flex-wrap:wrap;gap:12px}
+.vmodal{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(20,30,24,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.vmodal.on{display:flex;animation:fadeup .35s cubic-bezier(.16,1,.3,1)}
+.vbox{position:relative;display:grid;grid-template-columns:auto 300px;gap:26px;max-height:calc(100vh - 40px);padding:20px;border-radius:30px;background:var(--paper);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.vbox video{display:block;height:min(78vh,760px);aspect-ratio:9/16;border-radius:20px;background:#000}
+.vside{display:flex;flex-direction:column;gap:12px;min-width:0}
+.vside h3{font:900 22px/1.4 "ZM";margin:6px 0 2px}
+.vside p{font-size:14px;color:var(--ink2);margin:0 0 6px;line-height:1.7}
+.vside .btn{min-width:0;width:100%}
+.vside .btn-felt{min-width:0;width:100%}
+.vnext{display:none;padding:12px 14px;border-radius:16px;background:var(--mist);font:700 14px/1.5 "ZM";color:var(--deep);border:0;cursor:pointer;text-align:left}
+.vnext.on{display:block}
+.vthumbs{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:auto}
+.vthumbs button{padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;aspect-ratio:9/16;opacity:.55;outline:none;min-height:44px}
+.vthumbs button[aria-current=true]{opacity:1;box-shadow:0 0 0 3px var(--green)}
+.vthumbs img{width:100%;height:100%;object-fit:cover}
+.vclose{position:absolute;right:-12px;top:-12px;width:48px;height:48px;border-radius:50%;border:0;cursor:pointer;background:#fff;color:var(--ink);font:900 22px/1 "ZM";box-shadow:0 6px 16px rgba(0,0,0,.25)}
+@media(max-width:760px){.vbox{grid-template-columns:1fr;padding:12px;gap:12px;overflow:auto}.vbox video{height:min(62vh,600px);margin:auto}.vside h3{font-size:18px}.vside p{display:none}.vclose{right:6px;top:6px}}
+.vmini{position:fixed;right:20px;bottom:20px;z-index:60;width:150px;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 16px 40px rgba(0,0,0,.3);transform:translateY(140%);transition:transform .5s cubic-bezier(.16,1,.3,1);cursor:pointer}
+.vmini.on{transform:none}
+.vmini video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover}
+.vmini .lb{position:absolute;left:8px;right:8px;bottom:8px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.92);font:700 11px/1.35 "ZM";color:var(--ink)}
+.vmini .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.vmini .x span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font:700 14px/1 sans-serif}
+@media(max-width:760px){.vmini{width:112px;bottom:96px;right:12px}}
 </style>
 </head>
 <body>
@@ -465,6 +503,7 @@ span.ai>img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
         <span class="chip glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>日本語＋8か国語の画面</span>
         <span class="chip glass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>スマホだけで始められる</span>
       </div>
+      <div class="rv d4"><button class="vbtn" type="button" data-mv="0"><span class="cv"><img src="lp/mv/c0.jpg" alt="" loading="lazy"><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span><b>30秒でわかるKiite</b><small>動画・約32秒</small></span></button></div>
       <div class="made rv d4"><span class="seal">理科大</span>東京理科大学の学生チーム ACTION U が開発しています</div>
     </div>
     <div class="stage" aria-hidden="true"></div>
@@ -528,6 +567,7 @@ span.ai>img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
         <li class="card warn rv d4"><span class="fn">3</span><div><b>わからない質問だけ、店長へ</b><span>お店の情報にないことは答えずに、店長に<button class="term" data-t="esc">エスカレーション</button>。勝手に作り話をしない設計です。</span></div></li>
         <li class="card rv d4"><span class="fn">4</span><div><b>店長の答えが、お店の資産になる</b><span>一度答えた内容は「AIにも教える」で、次から自動で答えられます。</span></div></li>
       </ol>
+      <div class="rv d4"><button class="vbtn" type="button" data-mv="1"><span class="cv"><img src="lp/mv/c1.jpg" alt="" loading="lazy"><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span><b>AI先輩のしくみを動画で</b><small>約25秒</small></span></button></div>
     </div>
     <div class="rv d2 aiwrap">
       <img class="senpai" src="lp/senpai.webp" alt="手を振るAI先輩のキャラクター" width="720" height="720">
@@ -553,6 +593,7 @@ span.ai>img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
     <div class="num rv"><b>03</b>KNOWLEDGE</div>
     <h2 class="h-sec rv d1">教え方を、<em>お店の資産</em>に。</h2>
     <p class="lead rv d2">「あの人に聞かないとわからない」をなくすのが、<button class="term" data-t="zokujin">属人化の解消</button>。店長の頭の中にある教え方を、みんなで使える<button class="term" data-t="share">ナレッジ共有</button>の形にします。つまみを動かして、店長の1日を比べてみてください。</p>
+    <div class="rv d2"><button class="vbtn" type="button" data-mv="2"><span class="cv"><img src="lp/mv/c2.jpg" alt="" loading="lazy"><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span><b>写真がマニュアルになる流れを動画で</b><small>約21秒</small></span></button></div>
     <div class="ba rv d2" id="ba" style="--x:50%">
       <div class="side before">
         <div class="lab"><span>BEFORE<small>　いつもの店長の1日</small></span></div>
@@ -604,6 +645,7 @@ span.ai>img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
     <div class="num rv"><b>05</b>EVERYDAY</div>
     <h2 class="h-sec rv d1">働く毎日を、<br><em>ひとつのアプリで。</em></h2>
     <p class="lead rv d2">紙のタイムカード、LINEのグループ、電話。ばらばらだった連絡と手続きを、Kiiteにまとめます。</p>
+    <div class="vrow rv d2"><button class="vbtn" type="button" data-mv="3"><span class="cv"><img src="lp/mv/c3.jpg" alt="" loading="lazy"><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span><b>出勤とシフト交代を動画で</b><small>約19秒</small></span></button><button class="vbtn" type="button" data-mv="4"><span class="cv"><img src="lp/mv/c4.jpg" alt="" loading="lazy"><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span><b>遅刻の連絡と打刻の修正を動画で</b><small>約21秒</small></span></button></div>
     <div class="feat-grid">
       <article class="card feat rv"><span class="tag">ATTENDANCE</span><h3>ポスターにタッチで出勤</h3><p>お店に貼ったポスターにスマホをかざすだけ。出勤・退勤の記録が残ります。</p><div class="shot"><div class="ph"><img src="lp/scr-home.webp" alt="出勤ボタンと想定給料が出ているホーム画面" loading="lazy" width="600" height="1298"></div></div></article>
       <article class="card feat rv d1"><span class="tag">SHIFT SWAP</span><h3>シフトの交代募集</h3><p>入れなくなった日は、ボタンひとつで募集。手を挙げた人から店長が決めます。</p><div class="shot"><div class="ph"><img src="lp/scr-swap.webp" alt="シフトの交代を募集する画面" loading="lazy" width="600" height="1298"></div></div></article>
@@ -629,6 +671,7 @@ span.ai>img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
         <div class="tabs"><span class="on" data-k="h">ホーム</span><span data-k="a">Kiiteに聞く</span><span data-k="s">交代を募集</span></div>
       </div>
       <p class="note">※ 切り替わるのはアプリの画面の言葉です。チャットの文章を自動で翻訳する機能ではありません。表示は実際のアプリの訳を使っています。</p>
+      <div><button class="vbtn" type="button" data-mv="5"><span class="cv"><img src="lp/mv/c5.jpg" alt="" loading="lazy"><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span><b>名前を出さない質問と8か国語を動画で</b><small>約17秒</small></span></button></div>
     </div>
     <div class="rv d2">
       <div class="duo" style="height:600px"><div class="ph a" style="left:12%"><img src="lp/scr-anon.webp" alt="「名前を出さない」スイッチがオンになった画面" loading="lazy" width="600" height="1298"></div></div>
@@ -659,6 +702,7 @@ span.ai>img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
       </div>
       <p class="note">※ 数字はデモ店舗（30人規模の居酒屋を想定）のサンプルデータです。実際の効果はお店によって変わります。</p>
       <p class="lead" style="font-size:15px;margin-top:18px">スタッフの会話の全文は、店長にも見えない設計です。見えるのは困りごとの種類と、AIが答えられなかった質問だけ。<button class="term" data-t="dx">DX</button>でも、人の気持ちは大事にします。</p>
+      <div><button class="vbtn" type="button" data-mv="6"><span class="cv"><img src="lp/mv/c6.jpg" alt="" loading="lazy"><span class="pl"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span><b>店長画面と効果の見方を動画で</b><small>約26秒</small></span></button></div>
     </div>
   </div>
 </section>
@@ -788,6 +832,23 @@ span.ai>img{width:100%;height:100%;border-radius:inherit;object-fit:cover}
   <a class="btn" href="#contact"><span class="shine"></span>導入を相談する</a>
 </div>
 
+
+<div class="vmodal" id="vm" role="dialog" aria-modal="true" aria-label="動画">
+  <div class="vbox">
+    <button class="vclose" id="vclose" aria-label="閉じる">×</button>
+    <video id="vv" controls playsinline preload="none"></video>
+    <div class="vside">
+      <span class="eyebrow glass" style="align-self:flex-start"><span class="dot"></span>Kiiteのしくみ</span>
+      <h3 id="vt"></h3>
+      <p id="vd"></p>
+      <a class="btn" href="#contact" id="vcta"><span class="shine"></span>導入を相談する<span class="knob"></span></a>
+      <a class="btn-felt" href="https://d4c0709rui524-design.github.io/kiite/app/" target="_blank" rel="noopener">デモ店舗をさわってみる</a>
+      <button class="vnext" id="vnext"></button>
+      <div class="vthumbs" id="vthumbs"></div>
+    </div>
+  </div>
+</div>
+<div class="vmini" id="vmini" role="button" tabindex="0" aria-label="30秒でわかるKiiteを再生"><video muted loop playsinline preload="none" src="lp/mv/v0.mp4" poster="lp/mv/c0.jpg"></video><span class="lb">30秒でわかるKiite</span><button class="x" id="vminix" aria-label="小窓を閉じる"><span>×</span></button></div>
 <div class="tip glass" id="tip" role="tooltip"></div>
 
 <script>
@@ -862,6 +923,36 @@ addEventListener('scroll',()=>{const y=scrollY;hd.style.transform=(y>ly&&y>300)?
 /* contact */
 $('#send').addEventListener('click',()=>{const f=new FormData($('#form'));const body=`お店の名前：${f.get('shop')||''}\nお名前：${f.get('name')||''}\n業種：${f.get('type')}\nスタッフの人数：${f.get('size')}\n\nご相談の内容：\n${f.get('msg')||''}`;
  location.href='mailto:d4c0709rui524@gmail.com?subject='+encodeURIComponent('【Kiite】導入の相談')+'&body='+encodeURIComponent(body)});
+})();
+
+/* videos */
+(()=>{const $=s=>document.querySelector(s);const MV=[
+['30秒でわかるKiite','聞けない新人と、教えきれない店長。Kiiteで何が変わるかを30秒で。'],
+['AI先輩のしくみ','お店のルールから答え、わからない質問だけ店長へ。店長の答えはAIにも入ります。'],
+['写真がマニュアルになる','メモやメニューの写真から、話題ごとのマニュアルと単語帳に。'],
+['出勤とシフト交代','ポスターにタッチで出勤。交代は募集して、店長が決めます。'],
+['遅刻の連絡と打刻の修正','電話のかわりにアプリで連絡。修正は店長が承認し、元の記録も残ります。'],
+['名前を出さない質問と8か国語','名前を出さずに聞ける。画面は日本語のほか8か国語に。'],
+['店長画面と効果の見方','対応が必要なことだけが上に。効果は毎月のレポートで。']];
+const vm=$('#vm'),vv=$('#vv');let cur=0,last=null;
+$('#vthumbs').innerHTML=MV.map((m,i)=>`<button aria-label="${m[0]}" data-i="${i}"><img src="lp/mv/c${i}.jpg" alt="" loading="lazy"></button>`).join('');
+function open(i,fromEl){cur=i;last=fromEl||document.activeElement;vv.src='lp/mv/v'+i+'.mp4';vv.poster='lp/mv/c'+i+'.jpg';$('#vt').textContent=MV[i][0];$('#vd').textContent=MV[i][1];
+ $('#vnext').classList.remove('on');[...$('#vthumbs').children].forEach((b,j)=>b.setAttribute('aria-current',j===i));vm.classList.add('on');document.body.style.overflow='hidden';
+ const p=vv.play();p&&p.catch(()=>{});$('#vclose').focus();try{localStorage.setItem('kiite-mv-seen','1')}catch(e){};mini(false)}
+function close(){vv.pause();vm.classList.remove('on');document.body.style.overflow='';if(location.hash.startsWith('#mv'))history.replaceState(null,'',location.pathname);last&&last.focus&&last.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b){e.preventDefault();open(+b.dataset.mv,b)}});
+$('#vthumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(+b.dataset.i)});
+$('#vclose').addEventListener('click',close);vm.addEventListener('click',e=>{if(e.target===vm)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&vm.classList.contains('on'))close()});
+$('#vcta').addEventListener('click',close);
+vv.addEventListener('ended',()=>{const n=(cur+1)%MV.length;const b=$('#vnext');b.textContent='次は、この動画：'+MV[n][0]+' ▶';b.classList.add('on');b.onclick=()=>open(n)});
+/* mini window */
+const mi=$('#vmini'),mv=mi.querySelector('video');let shown=false,timer;let seen=false;try{seen=!!localStorage.getItem('kiite-mv-seen')}catch(e){}
+function mini(on){if(on){mi.classList.add('on');mv.play().catch(()=>{});timer=setTimeout(()=>mini(false),12000)}else{mi.classList.remove('on');mv.pause();clearTimeout(timer)}}
+addEventListener('scroll',()=>{if(!shown&&!seen&&scrollY>innerHeight*.9&&!vm.classList.contains('on')){shown=true;mini(true)}},{passive:true});
+mi.addEventListener('click',e=>{if(e.target.closest('#vminix')){e.stopPropagation();mini(false);try{localStorage.setItem('kiite-mv-seen','1')}catch(err){};return}open(0,mi)});
+mi.addEventListener('keydown',e=>{if(e.key==='Enter')open(0,mi)});
+const h=location.hash.match(/^#mv(\d)$/);if(h&&MV[+h[1]])open(+h[1]);
 })();
 </script>
 </body>
