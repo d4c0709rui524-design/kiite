@@ -531,6 +531,8 @@ footer nav a,.ft nav a{display:inline-flex;align-items:center;min-height:44px}
 @keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .jarcta .btn{min-width:0;width:100%}
 .linkbtn{border:0;background:none;cursor:pointer;font:700 14px/1 "ZM";color:var(--ink2);text-decoration:underline;text-underline-offset:4px;min-height:44px;padding:0 8px}
+.jarsec .who{display:flex;align-items:center;gap:10px;margin:22px 0 0;font:700 15px/1.4 "ZM";color:var(--deep)}.jarsec .who img{width:40px;height:40px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,0 4px 10px -4px rgba(0,0,0,.3)}
+.jarsec .who+.fixlist{margin-top:12px}
 .jaract{margin-top:22px;display:flex;flex-wrap:wrap;gap:12px}
 .loop{margin-top:96px;display:grid;gap:18px}
 .loop .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;padding:20px 24px;border-radius:24px}
@@ -545,7 +547,7 @@ footer nav a,.ft nav a{display:inline-flex;align-items:center;min-height:44px}
 .loop .gd span:not(.ar):not(.t){background:#fff;color:var(--deep);box-shadow:0 2px 0 #bfe0c9}
 .stay .src{margin-top:28px;font-size:12.5px;color:var(--ink3);line-height:1.8}
 .stay .src a{color:var(--ink3)}
-@media(max-width:900px){.jarsec>.jarbox{order:2}.jarsec>div:last-child{display:contents}.jarsec>div:last-child>h3{order:0}.jarsec>div:last-child>.lead{order:1}.jarsec>div:last-child>.fixlist{order:3}.jarsec>div:last-child>.jaract{order:4}.stay .head2,.jarsec,.vs{grid-template-columns:1fr;gap:24px}.stay .fact{grid-template-columns:1fr;gap:16px;padding:24px 22px}.jarsec{margin-top:72px}.loop{margin-top:72px}.stay .simg{aspect-ratio:4/3}.stay .simg img{object-position:30% 50%}}
+@media(max-width:900px){.jarsec>.jarbox{order:2}.jarsec>div:last-child{display:contents}.jarsec>div:last-child>h3{order:0}.jarsec>div:last-child>.lead{order:1}.jarsec>div:last-child>.who{order:3}.jarsec>div:last-child>.fixlist{order:4}.jarsec>div:last-child>.jaract{order:5}.stay .head2,.jarsec,.vs{grid-template-columns:1fr;gap:24px}.stay .fact{grid-template-columns:1fr;gap:16px;padding:24px 22px}.jarsec{margin-top:72px}.loop{margin-top:72px}.stay .simg{aspect-ratio:4/3}.stay .simg img{object-position:30% 50%}}
 @media(max-width:520px){.loop .row{flex-direction:column;align-items:flex-start;gap:4px;padding:18px 18px}.loop .row .t{flex:none;width:100%}.loop .row span:not(.t){padding:8px 14px;font-size:14px}.loop .row .ar{transform:rotate(90deg);margin-left:20px;font-size:13px}.fixlist button{min-width:84px;padding:0 12px}.stay .fact .people i{width:30px;height:44px}.stay .fact .people i::before{width:18px;height:18px;top:-15px;margin-left:-9px}.jar{height:300px}.jaract .btn,.jaract .btn-felt{width:100%;min-width:0}.vs .card{padding:24px 22px}}
 </style>
 </head>
@@ -831,13 +833,14 @@ footer nav a,.ft nav a{display:inline-flex;align-items:center;min-height:44px}
     <div class="jarsec">
       <div class="card jarbox rv">
         <div class="jar" aria-hidden="false"><span class="lid"></span><div class="stones" id="stones"></div></div>
-        <div class="meter"><div class="lbl"><span>小さな面倒の重さ</span><span id="mcount">8 / 8</span></div><div class="bar"><i id="mbar"></i></div></div>
+        <div class="meter"><div class="lbl"><span>バイトの小さな面倒</span><span id="mcount">8 / 8</span></div><div class="bar"><i id="mbar"></i></div></div>
         <p class="done" id="mdone" aria-live="polite"></p>
         <div class="jarcta" id="jarcta"><a class="btn" href="#contact"><span class="shine"></span>うちの店でも外せる？<span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><small style="display:block;margin-top:10px;color:var(--ink2);font-size:13px">無料で相談できます。料金はお店の規模に合わせてご案内します。</small></div>
       </div>
       <div>
         <h3 class="rv">ひとつは小さくても、<br><em>積もると、辞めたくなる。</em></h3>
-        <p class="lead rv d1" style="font-size:16px">「ちょっとめんどう」は、毎日くり返されて、いつのまにか大きな負担になります。自動化できるところは、どんどん自動化する。ボタンか、びんの小石を押すと、Kiiteが代わりにやる面倒が外れていきます。</p>
+        <p class="lead rv d1" style="font-size:16px">バイトの「ちょっとめんどう」「ちょっと気まずい」は、シフトに入るたびにくり返されて、いつのまにか大きな負担になります。店長からは見えにくいこの小さな面倒を、自動化できるところからどんどん外す。ボタンか、びんの小石を押すと、Kiiteが代わりに引き受ける面倒が外れていきます。</p>
+        <p class="who rv d1"><img src="lp/staff-hiroto.webp" alt="" width="40" height="40">バイトが毎回くり返している面倒</p>
         <ul class="fixlist" id="fixlist"></ul>
         <div class="jaract">
           <button class="btn" type="button" id="jarall"><span class="shine"></span>ぜんぶKiiteに任せる<span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
@@ -847,8 +850,8 @@ footer nav a,.ft nav a{display:inline-flex;align-items:center;min-height:44px}
     </div>
 
     <div class="loop">
-      <div class="row bad rv"><span class="t">いままでのくり返し</span><span>小さな面倒</span><span class="ar">→</span><span>積もってストレス</span><span class="ar">→</span><span>辞める</span><span class="ar">→</span><span>また採用・また教える</span><span class="ar">↺</span></div>
-      <div class="row gd rv d1"><span class="t">Kiiteのあとのくり返し</span><span>面倒をAIと仕組みで外す</span><span class="ar">→</span><span>気持ちに余裕</span><span class="ar">→</span><span>長く続く</span><span class="ar">→</span><span>教えたことが残る</span><span class="ar">↺</span></div>
+      <div class="row bad rv"><span class="t">いままでのくり返し</span><span>バイトの小さな面倒</span><span class="ar">→</span><span>積もってストレス</span><span class="ar">→</span><span>辞める</span><span class="ar">→</span><span>また採用・また教える</span><span class="ar">↺</span></div>
+      <div class="row gd rv d1"><span class="t">Kiiteのあとのくり返し</span><span>バイトの面倒をAIと仕組みで外す</span><span class="ar">→</span><span>気持ちに余裕</span><span class="ar">→</span><span>長く続く</span><span class="ar">→</span><span>教えたことが残る</span><span class="ar">↺</span></div>
     </div>
     <p class="src">出典：厚生労働省「令和7年雇用動向調査結果の概況」（2026年8月公表）／マイナビ「マイナビバイト通信 Vol.48」（2022年、業種別のアルバイト平均採用単価）／マイナビキャリアリサーチLab「アルバイト就業者調査」。Kiiteを使えば辞める人が必ず減る、という意味ではありません。</p>
     <div class="rv" style="margin-top:36px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><a class="btn" href="#contact"><span class="shine"></span>無料で導入を相談する<span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><a class="btn-felt" href="#sim">うちの店の手間を試算する</a></div>
@@ -1106,18 +1109,18 @@ const h=location.hash.match(/^#mv(\d)$/);if(h&&MV[+h[1]])open(+h[1]);
 
 <script>
 (()=>{const D=[
-["同じ質問に、何回も答える","AI先輩が、お店のルールで先に答える","同じ質問"],
-["「今さら聞けない」をがまんする","名前を出さずに店長へ質問できる","聞けない"],
-["ピーク中に遅刻の電話","遅れる分数を選んで送るだけ","遅刻の電話"],
-["「シフト代わって」を一人ずつ連絡","ボタンひとつで交代を募集","交代の連絡"],
-["打刻忘れの手直し","修正の申請と、承認ボタン","打刻の直し"],
-["シフト希望を集めて書き写す","希望はアプリに集まる","シフト希望"],
-["新人に毎回おなじ説明","単語帳と学習で、先に覚えてくる","同じ説明"],
-["マニュアルを作る時間がない","写真とメモから、マニュアルの形に","マニュアル"]];
+["忙しそうで、誰にも聞けない","AI先輩に、いつでも聞ける","聞けない"],
+["同じことを聞き直すのが気まずい","AI先輩なら、何回聞いても大丈夫","聞き直し"],
+["「今さら聞けない」をがまんする","名前を出さずに店長へ質問できる","今さら"],
+["遅刻の電話をかけるのがこわい","遅れる分数を選んで送るだけ","遅刻の電話"],
+["「シフト代わって」を一人ずつ頼む","ボタンひとつで交代を募集","交代のお願い"],
+["シフト希望を紙やLINEで出す","希望はアプリから出せる","シフト希望"],
+["打刻を忘れて、店長に言いに行く","アプリから修正を申請できる","打刻忘れ"],
+["分厚いマニュアルを覚えきれない","単語帳で、すきま時間に少しずつ","マニュアル"]];
 const st=document.getElementById('stones'),fl=document.getElementById('fixlist');if(!st)return;
 const bar=document.getElementById('mbar'),cnt=document.getElementById('mcount'),done=document.getElementById('mdone');
 const on=new Array(D.length).fill(false);
-D.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.className='stone';b.textContent=d[2];b.setAttribute('aria-label',d[0]+'をKiiteに任せる');b.style.fontSize=(13+(i%2))+'px';b.onclick=()=>set(i,true);st.appendChild(b);
+D.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.className='stone';b.textContent=d[2];b.setAttribute('aria-label','バイトの面倒「'+d[0]+'」をKiiteに任せる');b.style.fontSize=(13+(i%2))+'px';b.onclick=()=>set(i,true);st.appendChild(b);
 const li=document.createElement('li');li.innerHTML='<span><b></b></span><button type="button" aria-pressed="false">任せる</button>';li.querySelector('b').textContent=d[0];li.querySelector('span').append(d[1]);li.querySelector('button').onclick=()=>set(i,!on[i]);fl.appendChild(li)});
 function set(i,v){on[i]=v;st.children[i].classList.toggle('gone',v);const li=fl.children[i];li.classList.toggle('on',v);const b=li.querySelector('button');b.textContent=v?'任せた':'任せる';b.setAttribute('aria-pressed',v);upd()}
 function upd(){const n=on.filter(x=>!x).length;cnt.textContent=n+' / '+D.length;bar.style.width=(n/D.length*100)+'%';bar.classList.toggle('low',n<=D.length/2);done.textContent=n===0?'びんが空くと、人と話す余裕ができる。':(n<=D.length/2?'だいぶ軽くなってきました。':'');document.getElementById('jarcta').classList.toggle('on',n<=D.length/2)}
